@@ -17,6 +17,7 @@ concurrency:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   refresh:
@@ -46,17 +47,20 @@ jobs:
           if [[ "$WRITE_CHANGES" != "true" ]]; then
             args+=(--dry-run)
           fi
-          timeout --signal=TERM --kill-after=30s 10m mcp-manager "${args[@]}"
+          timeout --signal=TERM --kill-after=30s 10m arete-mcp "${args[@]}"
 
-      - name: Commit updated scores
+      - name: Create marketplace refresh pull request
         if: github.event_name == 'schedule' || inputs.write_changes
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add marketplace/index.yaml
-          if git diff --cached --quiet; then
-            echo "No score changes to commit."
-          else
-            git commit -m "chore: refresh marketplace quality scores ($(date -u +%Y-%m-%d))"
-            git push
-          fi
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: main
+          branch: automation/marketplace-refresh
+          delete-branch: true
+          commit-message: "chore: refresh marketplace quality scores"
+          title: "chore: refresh marketplace quality scores"
+          body: |
+            Automated marketplace quality-score refresh.
+
+            This pull request was created by the scheduled Marketplace Refresh workflow.
+          add-paths: marketplace/index.yaml

@@ -279,5 +279,13 @@ class TestWorkflowYaml:
         )
         assert "timeout --signal=TERM --kill-after=30s 10m" in refresh["run"]
         assert "args+=(--dry-run)" in refresh["run"]
-        commit = next(step for step in job["steps"] if step.get("name") == "Commit updated scores")
-        assert commit["if"] == "github.event_name == 'schedule' || inputs.write_changes"
+        refresh_pr = next(
+            step
+            for step in job["steps"]
+            if step.get("name") == "Create marketplace refresh pull request"
+        )
+        assert refresh_pr["if"] == "github.event_name == 'schedule' || inputs.write_changes"
+        assert refresh_pr["uses"].startswith("peter-evans/create-pull-request@")
+        assert refresh_pr["with"]["base"] == "main"
+        assert refresh_pr["with"]["branch"] == "automation/marketplace-refresh"
+        assert refresh_pr["with"]["add-paths"] == "marketplace/index.yaml"
