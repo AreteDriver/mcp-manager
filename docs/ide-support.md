@@ -56,7 +56,7 @@ servers use the same wrapper in `.mcp.json`:
 }
 ```
 
-Discovery also reads the older arete-mcp top-level `.mcp.json` shape for
+Discovery also reads the historical mcp-manager top-level `.mcp.json` shape for
 backward compatibility. New writes always use Claude Code's official wrapper.
 
 ## Claude Desktop

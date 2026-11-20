@@ -123,6 +123,12 @@ def _venv_python(root: Path) -> Path:
     return root / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
 
+def _venv_script(root: Path, name: str) -> Path:
+    directory = "Scripts" if os.name == "nt" else "bin"
+    suffix = ".exe" if os.name == "nt" else ""
+    return root / directory / f"{name}{suffix}"
+
+
 def _child_environment() -> dict[str, str]:
     """Preserve a relocatable uv Python's library path in child venvs."""
     environment = os.environ.copy()
@@ -189,17 +195,21 @@ def check_wheel_install(wheel: Path, root: Path) -> str:
     ).stdout.strip()
     if environment.resolve() not in Path(module_location).resolve().parents:
         raise RuntimeError(f"wheel imported outside the isolated environment: {module_location}")
-    result = subprocess.run(
-        [str(python), "-m", "mcp_manager", "--version"],
-        check=True,
-        capture_output=True,
-        text=True,
-        env=child_environment,
-    )
     expected = f"arete-mcp {__version__}"
-    if result.stdout.strip() != expected:
-        raise RuntimeError(f"wheel reported {result.stdout.strip()!r}, expected {expected!r}")
-    return result.stdout.strip()
+    reports: list[str] = []
+    for command_name in ("arete-mcp", "mcp-manager"):
+        result = subprocess.run(
+            [str(_venv_script(environment, command_name)), "--version"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=child_environment,
+        )
+        reported = result.stdout.strip()
+        if reported != expected:
+            raise RuntimeError(f"{command_name} reported {reported!r}, expected {expected!r}")
+        reports.append(f"{command_name}: {reported}")
+    return "; ".join(reports)
 
 
 def main() -> int:
