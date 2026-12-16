@@ -14,14 +14,14 @@
 
 **Release candidate.** The repository describes the v1.0.0 candidate. Check the [published releases](https://github.com/AreteDriver/mcp-manager/releases) before comparing installed behavior.
 
-From a checkout with the candidate installed and a project configuration in place, run:
+With the candidate installed, preview the servers discovered in your user-level client configurations:
 
 ```bash
 mcp-manager targets
 mcp-manager sync --ide cursor --dry-run
 ```
 
-Check the proposed server entries against the project file before writing anything. A preview cannot establish that the client connects successfully. Marketplace scores are historical while the scheduled refresh is paused.
+Review the proposed Cursor entries before writing changes. This command does not read `.mcp-manager.yml`. To preview an export from that file, run `mcp-manager project export --ide cursor --dry-run` from its directory. A preview cannot establish that the client connects successfully. Marketplace scores are historical while the scheduled refresh is paused.
 
 ---
 
@@ -328,7 +328,7 @@ mcp-manager import servers.yaml
 mcp-manager add my-server --command "node server.js"
 mcp-manager remove my-server
 
-# Sync project config to IDE
+# Sync discovered user-level servers to an IDE
 mcp-manager sync --ide cursor --dry-run
 mcp-manager sync --ide cursor
 mcp-manager sync --ide codex --dry-run
