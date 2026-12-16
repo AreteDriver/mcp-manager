@@ -1,4 +1,4 @@
-# arete-mcp
+# Arete MCP
 
 **One CLI to discover, diagnose, health-check, and sync MCP servers across Codex, Claude Code, Cursor, Windsurf, and more.**
 
@@ -10,7 +10,18 @@
 [![PyPI](https://img.shields.io/pypi/v/arete-mcp.svg)](https://pypi.org/project/arete-mcp/)
 [![Downloads](https://img.shields.io/pypi/dm/arete-mcp.svg)](https://pypi.org/project/arete-mcp/)
 
-Think of it as **docker-compose for MCP** — a single `.mcp-manager.yml` in your repo that describes which AI tools your project needs, with one command to sync them to every IDE your team uses.
+## Inspect a configuration without applying changes
+
+**Release candidate.** The repository describes the v1.0.0 candidate. Check the [published releases](https://github.com/AreteDriver/mcp-manager/releases) before comparing installed behavior.
+
+From a checkout with the candidate installed and a project configuration in place, run:
+
+```bash
+arete-mcp targets
+arete-mcp sync --ide cursor --dry-run
+```
+
+Check the proposed server entries against the project file before writing anything. A preview cannot establish that the client connects successfully. Marketplace scores are historical while the scheduled refresh is paused.
 
 ---
 
@@ -24,7 +35,7 @@ Think of it as **docker-compose for MCP** — a single `.mcp-manager.yml` in you
 
 This branch is the integrated v1.0.0 release candidate. Publication and real-client acceptance are still pending; installing from PyPI does not install this candidate until the release is published. It manages configuration and diagnostics; it does not host MCP servers or guarantee the behavior of third-party servers and clients. See [Status](#status), [Production Readiness](docs/production-readiness.md), and [Security](SECURITY.md) for the supported contract.
 
-## Why arete-mcp?
+## Why Arete MCP?
 
 The Model Context Protocol (MCP) is the open standard for connecting AI agents to external tools — databases, browsers, filesystems, APIs. But every IDE stores MCP configs differently, and there's no way to share them across a team.
 
@@ -58,11 +69,12 @@ Your team can't share configs via git. Switching projects means manual copy-past
 
 ---
 
-## 30-Second Quickstart
+## Installation and optional operations
 
 ```bash
-# Install
-pip install arete-mcp
+# From the root of this candidate checkout, in a fresh virtual environment
+python -m pip install .
+arete-mcp --version
 
 # See every MCP server across every IDE
 arete-mcp list
@@ -77,9 +89,9 @@ arete-mcp health --deep
 # Scaffold a project config
 arete-mcp project init
 
-# Sync it to Cursor (dry-run first, then commit)
+# Preview changes. Run the commented command only after reviewing the diff.
 arete-mcp sync --ide cursor --dry-run
-arete-mcp sync --ide cursor
+# arete-mcp sync --ide cursor
 ```
 
 The canonical command is `arete-mcp`. The historical `mcp-manager` command
@@ -153,7 +165,7 @@ and [process monitoring](src/mcp_manager/monitor.py).
 | **Rollback** | ✅ Atomic write + backup | ❌ Direct overwrite |
 | **CI gate** | ✅ `arete-mcp validate --strict` | ❌ Nothing |
 
-### vs. Other Arete MCPs
+### vs. Other MCP managers
 
 | | **arete-mcp** | **Other Managers** |
 |---|---|---|
@@ -490,7 +502,6 @@ All probes use **benign handlers** — they register misleading metadata but ret
 
 ## Related Projects
 
-- **[animus](https://github.com/AreteDriver/animus)** — Personal AI operating environment with evidence-graded maturity and autonomous improvement
 - **[ai-spend](https://github.com/AreteDriver/ai-spend)** — Cross-provider AI cost aggregation (`pip install ai-spend`)
 - **[agent-lint](https://github.com/AreteDriver/agent-lint)** — Workflow YAML cost estimator + anti-pattern linter (`pip install agentlinter`)
 
