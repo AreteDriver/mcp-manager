@@ -67,11 +67,12 @@ runs:
       run: |
         args=(--path "$MCP_MANAGER_PATH")
         [[ "$MCP_MANAGER_STRICT" == "true" ]] && args+=(--strict)
-        arete-mcp validate "${args[@]}"
+        # The legacy alias is available in 0.9.x and 1.x.
+        mcp-manager validate "${args[@]}"
 
     - name: Check lockfile
       if: inputs.lockfile-check == 'true'
       shell: bash
       env:
         MCP_MANAGER_PATH: ${{ inputs.path }}
-      run: arete-mcp lock --check --path "$MCP_MANAGER_PATH"
+      run: mcp-manager lock --check --path "$MCP_MANAGER_PATH"

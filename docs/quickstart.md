@@ -22,6 +22,18 @@ python -m pip install .
 arete-mcp --version
 ```
 
+### Upgrade from 0.9.0
+
+After v1.0.1 is published, run the upgrade in the same environment used for
+0.9.0. The upgrade itself does not migrate project or client config files.
+Back up important client configs before applying any subsequent changes.
+
+```bash
+python -m pip install --upgrade 'arete-mcp==1.0.1'
+arete-mcp --version
+mcp-manager --version  # Compatibility alias
+```
+
 ---
 
 ## 2. Discover Your Servers

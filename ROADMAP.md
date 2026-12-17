@@ -1,6 +1,6 @@
 # Arete MCP Roadmap
 
-**Candidate version:** v1.0.0 — integrated configuration-governance release candidate
+**Candidate version:** v1.0.1 — integrated configuration-governance release candidate
 
 Arete MCP follows a deliberately narrow contract: discover, translate,
 diagnose, validate, and safely synchronize MCP configuration. It does not host
@@ -35,7 +35,7 @@ MCP servers or assume authority over a client's runtime policy.
 - [x] Release artifacts include checksums and a CycloneDX SBOM.
 - [ ] Confirm the final integrated v1.0 commit is green on hosted Linux, macOS, and Windows runners.
 - [ ] Complete real-client acceptance and the evidence checklist in `docs/production-readiness.md`.
-- [ ] Publish and verify the signed-off v1.0.0 tag and PyPI artifacts.
+- [ ] Publish and verify the signed-off v1.0.1 tag and PyPI artifacts.
 
 The remaining gates require exact-candidate validation, real-client acceptance,
 an approved review-policy decision, integration on main, and the signed-off tag. It must complete through the protected release workflow;
