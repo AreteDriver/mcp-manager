@@ -12,9 +12,9 @@
 
 ## Inspect a configuration without applying changes
 
-**Release candidate.** The repository describes the v1.0.1 candidate. Check the [published releases](https://github.com/AreteDriver/mcp-manager/releases) before comparing installed behavior.
+**Published version:** Arete MCP v1.0.1 is available on [PyPI](https://pypi.org/project/arete-mcp/1.0.1/) and [GitHub Releases](https://github.com/AreteDriver/mcp-manager/releases/tag/v1.0.1).
 
-With the candidate installed, run these commands from the directory containing `.mcp-manager.yml`. Use `project export` to preview that file. By default, `arete-mcp sync --ide cursor --dry-run` previews servers discovered in user-level client configurations.
+With Arete MCP installed, run these commands from the directory containing `.mcp-manager.yml`. Use `project export` to preview that file. By default, `arete-mcp sync --ide cursor --dry-run` previews servers discovered in user-level client configurations.
 
 ```bash
 arete-mcp targets
@@ -34,7 +34,7 @@ Check the destination printed by the preview and review the server entries in `.
 
 ## Current status and limitations
 
-This branch is the integrated v1.0.1 release candidate. Publication and real-client acceptance are still pending; installing from PyPI does not install this candidate until the release is published. It manages configuration and diagnostics; it does not host MCP servers or guarantee the behavior of third-party servers and clients. See [Status](#status), [Production Readiness](docs/production-readiness.md), and [Security](SECURITY.md) for the supported contract.
+The v1.0.1 release wheel passed configuration round-trip checks for five client formats. These checks did not launch the installed clients. See the [release notes](https://github.com/AreteDriver/mcp-manager/releases/tag/v1.0.1) for the scope of live client testing. It manages configuration and diagnostics; it does not host MCP servers or guarantee the behavior of third-party servers and clients. See [Status](#status), [Production Readiness](docs/production-readiness.md), and [Security](SECURITY.md) for the supported contract.
 
 ## Why Arete MCP?
 
@@ -73,8 +73,8 @@ Your team can't share configs via git. Switching projects means manual copy-past
 ## Installation and optional operations
 
 ```bash
-# From the root of this candidate checkout, in a fresh virtual environment
-python -m pip install .
+# In a fresh virtual environment
+python -m pip install arete-mcp==1.0.1
 arete-mcp --version
 
 # See every MCP server across every IDE

@@ -260,9 +260,16 @@ def test_check_lockfile_different_error_reported() -> None:
             "a": LockfileEntry(error="old error"),
         },
     )
-    errors = check_lockfile(servers, lockfile)
+    with patch(
+        "mcp_manager.lockfile.httpx.get",
+        side_effect=httpx.ConnectError("registry unavailable"),
+    ) as npm_get:
+        errors = check_lockfile(servers, lockfile)
     assert len(errors) == 1
     assert "old error" in errors[0]
+    npm_get.assert_called_once_with(
+        "https://registry.npmjs.org/some-pkg", timeout=10, follow_redirects=False
+    )
 
 
 # ---------------------------------------------------------------------------

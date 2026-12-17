@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
 from typer.testing import CliRunner
 
 from mcp_manager import __version__
@@ -709,6 +710,22 @@ class TestProjectCommands:
         assert result.exit_code == 0
         assert "Created" in result.output
 
+    def test_project_init_creates_a_valid_empty_config(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from mcp_manager.project_config import DEFAULT_FILENAME, parse_project_config
+
+        monkeypatch.chdir(tmp_path)
+        created = runner.invoke(app, ["project", "init"])
+        assert created.exit_code == 0, created.output
+
+        config = tmp_path / DEFAULT_FILENAME
+        before = config.read_bytes()
+        validated = runner.invoke(app, ["project", "validate"])
+        assert validated.exit_code == 0, validated.output
+        assert parse_project_config(config)["servers"] == {}
+        assert config.read_bytes() == before
+
     def test_project_init_error(self) -> None:
         from mcp_manager.exceptions import McpManagerError
 
@@ -992,10 +1009,23 @@ class TestInstallCommand:
         assert "Remember to set env vars" in result.output
 
     def test_install_with_lock(self, tmp_path: Path) -> None:
-        result = runner.invoke(
-            app,
-            ["install", "puppeteer", "--path", str(tmp_path), "--no-prompt", "--lock"],
-        )
-        assert result.exit_code == 0
+        from mcp_manager.lockfile import read_lockfile
+
+        with patch("mcp_manager.lockfile.httpx.get") as npm_get:
+            npm_get.return_value.json.return_value = {"dist-tags": {"latest": "1.2.3"}}
+            result = runner.invoke(
+                app,
+                ["install", "puppeteer", "--path", str(tmp_path), "--no-prompt", "--lock"],
+            )
+
+        assert result.exit_code == 0, result.output
         assert "Added 'puppeteer'" in result.output
         assert ".mcp-manager.lock" in result.output
+        npm_get.assert_called_once_with(
+            "https://registry.npmjs.org/@modelcontextprotocol%2Fserver-puppeteer",
+            timeout=10,
+            follow_redirects=False,
+        )
+        entry = read_lockfile(tmp_path / ".mcp-manager.lock").servers["puppeteer"]
+        assert entry.resolved_version == "1.2.3"
+        assert entry.error is None
