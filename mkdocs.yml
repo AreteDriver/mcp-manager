@@ -43,6 +43,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Quickstart: quickstart.md
+  - Example and concept map: concepts.md
   - Configuration: configuration.md
   - Authentication: authentication.md
   - Production Readiness: production-readiness.md

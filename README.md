@@ -106,6 +106,8 @@ remains available as a compatibility alias. The existing `.mcp-manager.yml`,
 
 ---
 
+**Try it:** [One local server in two clients, plus a concept map](docs/concepts.md).
+
 ## Architecture
 
 `arete-mcp` connects client-specific configuration formats through one typed
