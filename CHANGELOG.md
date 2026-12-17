@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2]
+
+### Fixed
+
+- `project init` creates a valid empty server map and preserves custom project names, including names containing YAML punctuation or names that look like booleans or dates.
+
+### Documentation
+
+- Clarified project export versus native-client sync in the quickstart.
+
+### Testing
+
+- Made lockfile tests independent of the live npm registry.
+
 ## [1.0.1] — First planned 1.x publication
 
 The historical v1.0.0 tag is preserved. Its workflow stopped before packaging
