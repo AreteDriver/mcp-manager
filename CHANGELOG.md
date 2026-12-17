@@ -7,14 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.0.0] — Unreleased candidate
+## [1.0.1] — First planned 1.x publication
+
+The historical v1.0.0 tag is preserved. Its workflow stopped before packaging
+or publishing; 0.9.0 is the preceding published release.
 
 ### Added
 
 - MCP 2026-07-28 compatibility probing via `mcp-manager doctor --protocol`,
   including strict-modern enforcement, deterministic list-cache verification,
   official SDK integration fixtures, and cross-instance Streamable HTTP tests.
-- A public root GitHub Action contract at `AreteDriver/mcp-manager@v1`.
+- A public root GitHub Action. After publication, pin to `v1.0.1` or a reviewed commit SHA.
 - Linux, macOS, and Windows CI across Python 3.11–3.13.
 - A production-readiness contract, release-candidate dogfood checklist, and
   explicit threat model.
@@ -22,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Adopted the Arete MCP name and `arete-mcp` command. The `mcp-manager` alias,
+  existing project and lockfile names, and Python import namespace remain supported.
+- Clarified the difference between project export and syncing native client configs.
 - Migrated the MCP SDK integration to the 2.x API and preserved automatic
   fallback for handshake-era servers.
 - HTTP probes now resolve configured credential environment references without
@@ -257,8 +263,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `.env` and credential patterns to `.gitignore`
 - Security workflow: `pip-audit` + `bandit` on push/PR
 
-[Unreleased]: https://github.com/AreteDriver/mcp-manager/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/AreteDriver/mcp-manager/compare/v0.9.0...v1.0.0
+[Unreleased]: https://github.com/AreteDriver/mcp-manager/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/AreteDriver/mcp-manager/compare/v0.9.0...v1.0.1
 [0.9.0]: https://github.com/AreteDriver/mcp-manager/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/AreteDriver/mcp-manager/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/AreteDriver/mcp-manager/compare/v0.7.0...v0.7.1

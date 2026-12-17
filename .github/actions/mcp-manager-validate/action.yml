@@ -1,4 +1,4 @@
-name: "MCP Manager Validate"
+name: "Arete MCP Validate"
 description: "Validate .mcp-manager.yml project config and optionally run deep health checks"
 author: "AreteDriver"
 branding:
@@ -15,7 +15,7 @@ inputs:
     required: false
     default: "false"
   lockfile-check:
-    description: "Run mcp-manager lock --check to validate version pinning"
+    description: "Run arete-mcp lock --check to validate version pinning"
     required: false
     default: "false"
   version:
@@ -67,6 +67,7 @@ runs:
       run: |
         args=(--path "$MCP_MANAGER_PATH")
         [[ "$MCP_MANAGER_STRICT" == "true" ]] && args+=(--strict)
+        # The legacy alias is available in 0.9.x and 1.x.
         mcp-manager validate "${args[@]}"
 
     - name: Check lockfile
