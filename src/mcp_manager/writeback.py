@@ -141,6 +141,10 @@ class ConfigWriteback:
             logger.info("[dry-run] Would update %s", config_path)
             return config_path
 
+        # A no-op sync must not replace the backup from the last real change.
+        if rendered == existing_text:
+            return config_path
+
         if not config_path.exists():
             try:
                 config_path.parent.mkdir(parents=True, exist_ok=True)

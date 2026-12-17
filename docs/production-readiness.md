@@ -42,13 +42,16 @@ fresh environment.
 
 ## Candidate evidence and acceptance
 
-The integrated candidate combines production hardening (PR #20), bounded
-marketplace refresh (PR #21), and architecture/Pages repairs (PR #22). Its
-source version is 1.0.1; that version string does not establish publication.
+[Version 1.0.1](https://github.com/AreteDriver/mcp-manager/releases/tag/v1.0.1)
+was published from `0290172fa02436febc3e0360b01a999860e0e697`.
+The [PyPI wheel](https://pypi.org/project/arete-mcp/1.0.1/) matched the
+GitHub asset SHA-256
+`f6c341491070dbdb8d13638765f2f097e9e65d65248e766317497564909cc7a3`.
+
 Every release receipt must record the full commit SHA, artifact SHA-256,
 platform/Python and client versions, commands, results and unresolved items.
 Do not carry a passing result from a parent branch forward as final-candidate
-qualification. The candidate remains held until the gates below are met.
+qualification. Apply the gates below to each new candidate.
 
 ### Automated and isolated qualification
 
@@ -67,7 +70,7 @@ local receipt. They establish tested behavior, not installed-client acceptance:
   without editing the operator's real configuration.
 - Record security scan results and reproduce any unresolved high-severity issue.
 
-### Installed-client acceptance — still required
+### Installed-client checks for the published 1.0.1 wheel
 
 A rendered configuration and an SDK session are different evidence from a
 client loading that configuration and using its tools. Record actual client
@@ -75,13 +78,32 @@ versions and supported transports/scopes. Use an isolated profile or approved
 project with a benign test server; preserve the original config and stop on
 unexpected changes. Do not copy credentials into evidence.
 
-| Client | Candidate format coverage | Final-candidate client loads config and calls a tool |
+| Client | Format coverage | Installed client loaded config and called a tool |
 |--------|---------------------------|----------------------------------------------------|
-| Codex | Automated TOML fixtures | Pending |
-| Claude Code | Automated JSON fixtures | Pending |
+| Codex | Automated TOML fixtures | 0.178.0-alpha.5 app-server, user stdio |
+| Claude Code | Automated JSON fixtures | 2.1.169 CLI, user stdio with a local model stub |
 | Claude Desktop | Automated JSON fixtures | Pending |
 | Cursor | Automated JSON fixtures | Pending |
 | Windsurf | Automated JSON fixtures | Pending |
+
+On macOS 27.2.1 (arm64), Python 3.12.13, install the verified wheel in
+a fresh environment and run `python scripts/rc_dogfood.py` from the tag.
+All five format round trips and the forced write failure cleanup passed.
+
+For each CLI, a disposable home contained a Cursor configuration with one
+local stdio server and an unrelated setting or comment in the target.
+`arete-mcp sync --ide TARGET --dry-run` left the target intact. Running the
+same command twice without `--dry-run` preserved the target bytes on the
+second write. Codex used `mcpServer/tool/call` in an ephemeral thread.
+Claude Code used `claude -p` with a loopback model stub requesting only
+the fixture tool. In each case a single random response matched the local
+server log. This covered client execution only. Model selection, other
+transports, project scope and the three other installed clients remain unverified.
+
+**Recovery limit in 1.0.1.** Repeating sync replaced the original backup
+with the already synced configuration. The test restored the exact original
+bytes from a separate copy of the first backup, removing the fixture from
+each target. Save that copy before repeating sync on 1.0.1.
 
 For each claimed target, preview/apply the change, invoke a harmless tool from
 that client, repeat sync without changes, remove the test server and restore
