@@ -14,7 +14,7 @@
 
 **Release candidate.** The repository describes the v1.0.1 candidate. Check the [published releases](https://github.com/AreteDriver/mcp-manager/releases) before comparing installed behavior.
 
-From a checkout with the candidate installed and a project configuration in place, run:
+With the candidate installed, run these commands from the directory containing `.mcp-manager.yml`. Use `project export` to preview that file. By default, `arete-mcp sync --ide cursor --dry-run` previews servers discovered in user-level client configurations.
 
 ```bash
 arete-mcp targets
