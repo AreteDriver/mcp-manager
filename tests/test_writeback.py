@@ -176,6 +176,28 @@ class TestWriteServersExistingFile:
         assert backup.exists()
         assert json.loads(backup.read_text()) == {"mcpServers": {}}
 
+    @pytest.mark.parametrize(
+        ("target", "filename", "seed"),
+        [("claude-code", "claude.json", '{"mcpServers":{}}'), ("codex", "config.toml", "# keep\n")],
+    )
+    def test_repeat_sync_preserves_rollback(
+        self, tmp_path, writeback, sample_stdio_server, target, filename, seed
+    ):
+        path = tmp_path / filename
+        path.write_text(seed, encoding="utf-8")
+        original = path.read_bytes()
+        writeback._ide_configs[target] = (path, "mcpServers" if target == "claude-code" else None)
+        writeback.write_servers(target, [sample_stdio_server])
+        first = path.read_bytes()
+        backup = path.with_name(filename + ".mcp-manager-backup")
+        writeback.write_servers(target, [sample_stdio_server])
+        assert backup.read_bytes() == original
+        assert path.read_bytes() == first
+        changed = sample_stdio_server.model_copy(update={"name": "another"})
+        writeback.write_servers(target, [changed])
+        assert backup.read_bytes() == first
+        assert b"another" in path.read_bytes()
+
     def test_os_error_on_parent_dir_creation(
         self, tmp_path: Path, writeback: ConfigWriteback, sample_stdio_server: McpServer
     ) -> None:
