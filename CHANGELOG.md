@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.3]
+
+### Fixed
+
+- Repeating a sync without changes now preserves the previous configuration backup. The next change still creates a fresh backup.
+
 ## [1.0.2]
 
 ### Fixed

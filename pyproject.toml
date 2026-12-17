@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "arete-mcp"
-version = "1.0.2"
+version = "1.0.3"
 description = "Discover, diagnose, health-check, and sync MCP servers across Codex, Claude Code, Cursor, Windsurf, and more."
 readme = "README.md"
 license = "MIT"
