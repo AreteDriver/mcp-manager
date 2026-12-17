@@ -1009,10 +1009,23 @@ class TestInstallCommand:
         assert "Remember to set env vars" in result.output
 
     def test_install_with_lock(self, tmp_path: Path) -> None:
-        result = runner.invoke(
-            app,
-            ["install", "puppeteer", "--path", str(tmp_path), "--no-prompt", "--lock"],
-        )
-        assert result.exit_code == 0
+        from mcp_manager.lockfile import read_lockfile
+
+        with patch("mcp_manager.lockfile.httpx.get") as npm_get:
+            npm_get.return_value.json.return_value = {"dist-tags": {"latest": "1.2.3"}}
+            result = runner.invoke(
+                app,
+                ["install", "puppeteer", "--path", str(tmp_path), "--no-prompt", "--lock"],
+            )
+
+        assert result.exit_code == 0, result.output
         assert "Added 'puppeteer'" in result.output
         assert ".mcp-manager.lock" in result.output
+        npm_get.assert_called_once_with(
+            "https://registry.npmjs.org/@modelcontextprotocol%2Fserver-puppeteer",
+            timeout=10,
+            follow_redirects=False,
+        )
+        entry = read_lockfile(tmp_path / ".mcp-manager.lock").servers["puppeteer"]
+        assert entry.resolved_version == "1.2.3"
+        assert entry.error is None
