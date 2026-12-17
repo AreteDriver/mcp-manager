@@ -18,10 +18,11 @@ From a checkout with the candidate installed and a project configuration in plac
 
 ```bash
 arete-mcp targets
-arete-mcp sync --ide cursor --dry-run
+arete-mcp project validate
+arete-mcp project export --ide cursor --dry-run
 ```
 
-Check the proposed server entries against the project file before writing anything. A preview cannot establish that the client connects successfully. Marketplace scores are historical while the scheduled refresh is paused.
+Check the destination printed by the preview and review the server entries in `.mcp-manager.yml` before writing anything. The preview does not show an entry-by-entry diff or verify client connectivity. Marketplace scores are historical while the scheduled refresh is paused.
 
 ---
 
@@ -42,7 +43,7 @@ The Model Context Protocol (MCP) is the open standard for connecting AI agents t
 **arete-mcp gives you:**
 
 - **One config file** (`.mcp-manager.yml`) committed with your code
-- **One command** to sync it to every IDE (`arete-mcp sync --ide cursor`)
+- **One command** to export that project config to a supported client (`arete-mcp project export --ide cursor`)
 - **Health checks** that verify servers actually work, not just "start"
 - **Team onboarding** with `arete-mcp init` — detects IDE, imports servers, scaffolds config
 
@@ -89,9 +90,13 @@ arete-mcp health --deep
 # Scaffold a project config
 arete-mcp project init
 
-# Preview changes. Run the commented command only after reviewing the diff.
-arete-mcp sync --ide cursor --dry-run
-# arete-mcp sync --ide cursor
+# Add a server to .mcp-manager.yml, then validate and preview the destination.
+arete-mcp project validate
+arete-mcp project export --ide cursor --dry-run
+
+# After reviewing the destination and project YAML, uncomment to write.
+# --create allows a first export when the client config does not exist.
+# arete-mcp project export --ide cursor --create
 ```
 
 The canonical command is `arete-mcp`. The historical `mcp-manager` command
@@ -159,7 +164,7 @@ and [process monitoring](src/mcp_manager/monitor.py).
 | | **arete-mcp** | **Manual Config** |
 |---|---|---|
 | **Share via git** | ✅ `.mcp-manager.yml` committed with code | ❌ Per-IDE JSON scattered in home dirs |
-| **Switch projects** | ✅ One command: `arete-mcp sync --ide cursor` | ❌ Manual copy-paste between configs |
+| **Switch projects** | ✅ One command: `arete-mcp project export --ide cursor` | ❌ Manual copy-paste between configs |
 | **Team onboarding** | ✅ `arete-mcp init` detects IDE + imports | ❌ Everyone configures manually |
 | **Health verification** | ✅ Deep checks: tools/list, deps on PATH | ❌ "Looks like it started" |
 | **Rollback** | ✅ Atomic write + backup | ❌ Direct overwrite |
@@ -334,7 +339,7 @@ arete-mcp import servers.yaml
 arete-mcp add my-server --command "node server.js"
 arete-mcp remove my-server
 
-# Sync project config to IDE
+# Sync servers discovered in existing native client configurations
 arete-mcp sync --ide cursor --dry-run
 arete-mcp sync --ide cursor
 arete-mcp sync --ide codex --dry-run
@@ -345,7 +350,8 @@ arete-mcp sync --ide codex --scope project --project . --create
 # Project-level MCP config
 arete-mcp project init              # Scaffold .mcp-manager.yml
 arete-mcp project validate          # Check env vars, commands on PATH
-arete-mcp project export --ide cursor
+arete-mcp project export --ide cursor --dry-run
+arete-mcp project export --ide cursor --create  # After reviewing the project and destination
 
 # Keep stdio servers alive with auto-restart
 arete-mcp monitor                   # Foreground monitor, Ctrl+C to stop
