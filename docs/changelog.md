@@ -5,7 +5,7 @@ The repository-root
 is the canonical release history. Keeping one source avoids version and path
 drift between the package and documentation site.
 
-## 1.0.0 Highlights
+## 1.0.1 Candidate Highlights
 
 - Native Codex TOML discovery and write-back
 - Target capabilities via `arete-mcp targets`

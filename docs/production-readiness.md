@@ -44,7 +44,7 @@ fresh environment.
 
 The integrated candidate combines production hardening (PR #20), bounded
 marketplace refresh (PR #21), and architecture/Pages repairs (PR #22). Its
-source version is 1.0.0; that version string does not establish publication.
+source version is 1.0.1; that version string does not establish publication.
 Every release receipt must record the full commit SHA, artifact SHA-256,
 platform/Python and client versions, commands, results and unresolved items.
 Do not carry a passing result from a parent branch forward as final-candidate

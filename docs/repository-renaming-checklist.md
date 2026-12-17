@@ -11,7 +11,7 @@ Before renaming the repository, verify each item independently:
       badges, GitHub Actions, Marketplace listings, and external references.
 - [ ] Preserve or configure a redirect from the old repository URL.
 - [ ] Update Git remotes for maintainers, CI, release tooling, and automation.
-- [ ] Review GitHub Action references (`AreteDriver/mcp-manager@v1`) and decide
+- [ ] Review GitHub Action references (`AreteDriver/mcp-manager@<release-tag-or-sha>`) and decide
       whether the old action path remains supported.
 - [ ] Check branch protection, environments, secrets, deploy keys, webhooks,
       Apps, CODEOWNERS, and Pages settings after the rename.

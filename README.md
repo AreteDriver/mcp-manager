@@ -12,7 +12,7 @@
 
 ## Inspect a configuration without applying changes
 
-**Release candidate.** The repository describes the v1.0.0 candidate. Check the [published releases](https://github.com/AreteDriver/mcp-manager/releases) before comparing installed behavior.
+**Release candidate.** The repository describes the v1.0.1 candidate. Check the [published releases](https://github.com/AreteDriver/mcp-manager/releases) before comparing installed behavior.
 
 From a checkout with the candidate installed and a project configuration in place, run:
 
@@ -34,7 +34,7 @@ Check the destination printed by the preview and review the server entries in `.
 
 ## Current status and limitations
 
-This branch is the integrated v1.0.0 release candidate. Publication and real-client acceptance are still pending; installing from PyPI does not install this candidate until the release is published. It manages configuration and diagnostics; it does not host MCP servers or guarantee the behavior of third-party servers and clients. See [Status](#status), [Production Readiness](docs/production-readiness.md), and [Security](SECURITY.md) for the supported contract.
+This branch is the integrated v1.0.1 release candidate. Publication and real-client acceptance are still pending; installing from PyPI does not install this candidate until the release is published. It manages configuration and diagnostics; it does not host MCP servers or guarantee the behavior of third-party servers and clients. See [Status](#status), [Production Readiness](docs/production-readiness.md), and [Security](SECURITY.md) for the supported contract.
 
 ## Why Arete MCP?
 
@@ -290,11 +290,12 @@ arete-mcp audit serve
 Built-in probes cover [HackerOne Category 3](https://hackerone.com/anthropic): tool/parameter misrepresentation in permission prompts. Each probe registers misleading metadata but returns a safe JSON marker — no actual behavior is executed. Supports custom `--probe-spec` YAML files for private threat models.
 
 ### 🔒 CI Gate / GitHub Action
-Validate `.mcp-manager.yml` on every PR:
+Validate `.mcp-manager.yml` on every PR. Use the versioned action after
+publication, or pin a reviewed full commit SHA before publication:
 
 ```yaml
 # .github/workflows/mcp-validate.yml
-- uses: AreteDriver/mcp-manager@v1
+- uses: AreteDriver/mcp-manager@v1.0.1
   with:
     path: "."
     strict: "false"
