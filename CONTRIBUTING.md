@@ -6,7 +6,7 @@ Thank you for considering a contribution! This project is a developer-tooling CL
 
 ```bash
 git clone https://github.com/AreteDriver/mcp-manager.git
-cd arete-mcp
+cd mcp-manager
 python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"

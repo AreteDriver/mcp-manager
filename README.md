@@ -456,7 +456,7 @@ See [ROADMAP.md](ROADMAP.md) for what's next.
 
 ```bash
 git clone https://github.com/AreteDriver/mcp-manager.git
-cd arete-mcp
+cd mcp-manager
 python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"

@@ -61,7 +61,9 @@ arete-mcp sync --ide cursor
 pip install arete-mcp
 ```
 
-Requires Python 3.11+.
+Requires Python 3.11+. On 0.9.0, run `mcp-manager`; v1 also provides the
+`arete-mcp` command. To test the candidate before release, follow the
+[Quickstart](quickstart.md).
 
 Use `arete-mcp` for new scripts and documentation. The historical
 `mcp-manager` command remains available as a compatibility alias; project

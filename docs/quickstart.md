@@ -6,13 +6,19 @@ Get arete-mcp running in under 2 minutes.
 
 ## 1. Install
 
+Install the current PyPI release in a virtual environment:
+
 ```bash
-pip install arete-mcp
+python -m pip install arete-mcp
+mcp-manager --version
 ```
 
-Verify it works:
+The examples below use the v1 command, `arete-mcp`. On 0.9.0, use
+`mcp-manager` instead. For the v1 candidate, install from the root of a candidate
+checkout in a separate virtual environment:
 
 ```bash
+python -m pip install .
 arete-mcp --version
 ```
 
@@ -85,18 +91,30 @@ arete-mcp template use python
 
 ---
 
-## 5. Sync to Your IDE
+## 5. Configure Your IDE
 
-Preview changes without touching anything:
+To export the current project's `.mcp-manager.yml`, review the file and preview
+its destination first. After reviewing both, run the commented command if you
+want to apply it. `--create` permits the first write when the destination does
+not exist:
+
+```bash
+arete-mcp project validate
+arete-mcp project export --ide cursor --dry-run
+# arete-mcp project export --ide cursor --create
+```
+
+To sync servers discovered in existing client configurations instead, preview the
+sync first:
 
 ```bash
 arete-mcp sync --ide cursor --dry-run
 ```
 
-Then commit:
+Apply only after reviewing the preview:
 
 ```bash
-arete-mcp sync --ide cursor
+# arete-mcp sync --ide cursor
 ```
 
 Your Cursor config (`~/.cursor/mcp.json`) is updated atomically with a backup created first.
@@ -132,7 +150,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install arete-mcp
-      - run: arete-mcp validate --strict
+      - run: mcp-manager validate --strict
 ```
 
 Catches missing env vars, broken commands, and failing servers before merge.
