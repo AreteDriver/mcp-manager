@@ -1,61 +1,87 @@
 # What Arete MCP does
 
-Arete MCP is a command-line tool for checking and sharing MCP **configuration**.
+Arete MCP is a command-line tool for checking and sharing MCP configuration.
 Write one project configuration, then preview how it will appear in each
 supported client. The client, not Arete MCP, calls tools during a normal session.
 
 ## Try one server in two clients
 
-Use a disposable project and temporary client profiles. This example does not
-use API keys or contact a remote MCP server. It does not change your regular
-client settings.
+This macOS/Linux example exports a harmless local tool to temporary user
+profiles. It does not need credentials to validate or export the configuration.
+Start in a **new demo directory** in a terminal, not in an existing project.
 
-1. Install Arete MCP in a Python virtual environment. The example uses its
-   MCP SDK dependency.
-2. Copy [server.py](https://github.com/AreteDriver/mcp-manager/blob/main/examples/two-clients/server.py)
-   into the disposable project. Put the following in `.mcp-manager.yml`.
-   Replace the two example paths with the absolute paths to your virtual
-   environment's Python executable and the copied script.
+1. Create and activate a Python virtual environment, then install the verified release:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install arete-mcp==1.0.3
+command -v python
+```
+
+   Copy [server.py](https://github.com/AreteDriver/mcp-manager/blob/main/examples/two-clients/server.py)
+   into the demo directory.
+2. Save the following as `.mcp-manager.yml`. Replace the two example paths
+   with your activated environment's Python executable and the copied script.
+   Keep the paths quoted, especially if they contain spaces.
 
 ```yaml
 project: two-client-demo
 servers:
   demo:
-    command: /absolute/path/to/python
-    args: [/absolute/path/to/server.py]
+    command: "/absolute/path/to/venv/bin/python"
+    args: ["/absolute/path/to/server.py"]
 ```
 
-3. From the disposable project, validate the YAML and preview both exports:
+3. Make an isolated home. Run the preview commands through the wrapper, not
+   through a plain `arete-mcp project export` invocation:
 
 ```sh
-arete-mcp project validate
-arete-mcp project export --ide codex --dry-run
-arete-mcp project export --ide claude-code --dry-run
+demo_home="$(mktemp -d)" || exit 1
+[ -d "$demo_home" ] || exit 1
+printf 'Temporary profiles: %s\n' "$demo_home"
+demo_cli() {
+  HOME="$demo_home" CODEX_HOME="$demo_home/.codex" \
+    XDG_CONFIG_HOME="$demo_home/.config" arete-mcp "$@"
+}
+demo_cli project validate
+demo_cli project export --ide codex --dry-run
+demo_cli project export --ide claude-code --dry-run
 ```
 
-Validation should report that the project is valid; each preview should print a
-destination without writing it. After confirming both paths are inside your disposable client profiles, run
-the same two export commands with `--create` in place of `--dry-run`. An exported file or listed
-tool is not proof of a successful tool call. To check runtime behavior, call
-`demo_status` in each client and look for `MCP demo OK` in both.
+Expect a valid configuration and two preview destinations:
+`$demo_home/.codex/config.toml` and `$demo_home/.claude.json`.
+**Stop if either path points outside the printed temporary directory.**
+After verifying both paths, write the example configs:
+
+```sh
+demo_cli project export --ide codex --create
+demo_cli project export --ide claude-code --create
+```
+
+The exports do not put a tool in an already-running client session. To check
+tool execution, start the clients separately with those same temporary
+profiles and call `demo_status` in each. Expect `MCP demo OK`.
+An ordinary interactive session may require its own model or sign-in; the
+project's verification used Codex's direct tool call and a loopback model
+stub for Claude Code. Neither test used a live model or your real settings.
 
 ## Concept map
 
 The [architecture diagram](https://github.com/AreteDriver/mcp-manager#architecture)
-shows how code moves configuration through the CLI. This map shows what the
-objects mean and how they relate.
+shows the CLI's data flow. This map describes the objects involved.
 
 ```mermaid
-flowchart LR
+flowchart TB
     Project["Project YAML"] -->|declares| Entry["McpServer configuration"]
     Entry -->|selects| Transport["stdio, HTTP or SSE"]
-    Adapter["Client adapter"] -->|renders| Entry
-    Adapter -->|writes format for| Config["Client configuration"]
+    Entry -->|rendered by| Adapter["Client adapter"]
+    Adapter -->|produces| Config["Client configuration"]
     Client["MCP client"] -->|reads| Config
     Client -->|connects to| Server["MCP server process or endpoint"]
     Server -->|exposes| Tool["Callable tool"]
 ```
 
-The configuration is a description, not a running server. The client uses
-that description to start a local process or connect to an endpoint. Server
-tools are distinct from the server configuration and from the client adapter.
+A configuration describes a server. It is not a running server. The client
+uses that description to start a local process or connect to an endpoint;
+the server exposes the tools the client can call.
