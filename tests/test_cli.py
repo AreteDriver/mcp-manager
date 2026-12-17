@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
 from typer.testing import CliRunner
 
 from mcp_manager import __version__
@@ -708,6 +709,22 @@ class TestProjectCommands:
             result = runner.invoke(app, ["project", "init"])
         assert result.exit_code == 0
         assert "Created" in result.output
+
+    def test_project_init_creates_a_valid_empty_config(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from mcp_manager.project_config import DEFAULT_FILENAME, parse_project_config
+
+        monkeypatch.chdir(tmp_path)
+        created = runner.invoke(app, ["project", "init"])
+        assert created.exit_code == 0, created.output
+
+        config = tmp_path / DEFAULT_FILENAME
+        before = config.read_bytes()
+        validated = runner.invoke(app, ["project", "validate"])
+        assert validated.exit_code == 0, validated.output
+        assert parse_project_config(config)["servers"] == {}
+        assert config.read_bytes() == before
 
     def test_project_init_error(self) -> None:
         from mcp_manager.exceptions import McpManagerError

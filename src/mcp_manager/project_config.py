@@ -28,7 +28,7 @@ _TEMPLATE: str = """# mcp-manager project configuration
 # Docs: https://github.com/AreteDriver/mcp-manager
 project: {name}
 
-servers:
+servers: {{}}  # Remove {{}} before uncommenting a server below.
   # Example stdio server
   # my-local-server:
   #   command: node
