@@ -1,19 +1,25 @@
 # Quickstart
 
-Get mcp-manager running in under 2 minutes.
+Get arete-mcp running in under 2 minutes.
 
 ---
 
 ## 1. Install
 
+Install the current PyPI release in a virtual environment:
+
 ```bash
-pip install arete-mcp
+python -m pip install arete-mcp
+mcp-manager --version
 ```
 
-Verify it works:
+The examples below use the v1 command, `arete-mcp`. On 0.9.0, use
+`mcp-manager` instead. For the v1 candidate, install from the root of a candidate
+checkout in a separate virtual environment:
 
 ```bash
-mcp-manager --version
+python -m pip install .
+arete-mcp --version
 ```
 
 ---
@@ -23,7 +29,7 @@ mcp-manager --version
 See every MCP server configured across all your IDEs:
 
 ```bash
-mcp-manager list
+arete-mcp list
 ```
 
 Example output:
@@ -43,7 +49,7 @@ Example output:
 Make sure they actually work:
 
 ```bash
-mcp-manager health --deep
+arete-mcp health --deep
 ```
 
 This spawns each stdio server, runs the MCP handshake, calls `tools/list`, and validates dependencies are on PATH.
@@ -51,8 +57,8 @@ This spawns each stdio server, runs the MCP handshake, calls `tools/list`, and v
 Static target diagnostics are faster and do not start servers:
 
 ```bash
-mcp-manager targets
-mcp-manager doctor --project .
+arete-mcp targets
+arete-mcp doctor --project .
 ```
 
 `doctor` validates native JSON/TOML syntax, executable and argument paths,
@@ -67,7 +73,7 @@ For a new project, use the onboarding wizard:
 
 ```bash
 cd my-project
-mcp-manager init
+arete-mcp init
 ```
 
 This will:
@@ -80,23 +86,35 @@ This will:
 Or skip the wizard and use a template directly:
 
 ```bash
-mcp-manager template use python
+arete-mcp template use python
 ```
 
 ---
 
-## 5. Sync to Your IDE
+## 5. Configure Your IDE
 
-Preview changes without touching anything:
+To export the current project's `.mcp-manager.yml`, review the file and preview
+its destination first. After reviewing both, run the commented command if you
+want to apply it. `--create` permits the first write when the destination does
+not exist:
 
 ```bash
-mcp-manager sync --ide cursor --dry-run
+arete-mcp project validate
+arete-mcp project export --ide cursor --dry-run
+# arete-mcp project export --ide cursor --create
 ```
 
-Then commit:
+To sync servers discovered in existing client configurations instead, preview the
+sync first:
 
 ```bash
-mcp-manager sync --ide cursor
+arete-mcp sync --ide cursor --dry-run
+```
+
+Apply only after reviewing the preview:
+
+```bash
+# arete-mcp sync --ide cursor
 ```
 
 Your Cursor config (`~/.cursor/mcp.json`) is updated atomically with a backup created first.
@@ -104,14 +122,14 @@ Your Cursor config (`~/.cursor/mcp.json`) is updated atomically with a backup cr
 Codex is a native TOML target:
 
 ```bash
-mcp-manager sync --ide codex --dry-run
-mcp-manager sync --ide codex
+arete-mcp sync --ide codex --dry-run
+arete-mcp sync --ide codex
 ```
 
 To write a shared client-native project config, select project scope explicitly:
 
 ```bash
-mcp-manager sync --ide cursor --scope project --project . --create
+arete-mcp sync --ide cursor --scope project --project . --create
 ```
 
 ---
