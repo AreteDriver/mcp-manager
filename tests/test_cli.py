@@ -726,6 +726,21 @@ class TestProjectCommands:
         assert parse_project_config(config)["servers"] == {}
         assert config.read_bytes() == before
 
+    @pytest.mark.parametrize(
+        "name", ["Ops: Night Shift", "R&D #1", "no", "2026-12-16", "Équipe 🚀", "Line 1\nLine 2"]
+    )
+    def test_project_init_preserves_custom_name(self, tmp_path: Path, name: str) -> None:
+        from mcp_manager.project_config import DEFAULT_FILENAME, parse_project_config
+
+        created = runner.invoke(app, ["project", "init", "--name", name, "--path", str(tmp_path)])
+        assert created.exit_code == 0, created.output
+
+        validated = runner.invoke(app, ["project", "validate", "--path", str(tmp_path)])
+        assert validated.exit_code == 0, validated.output
+        config = parse_project_config(tmp_path / DEFAULT_FILENAME)
+        assert config["project"] == name
+        assert config["servers"] == {}
+
     def test_project_init_error(self) -> None:
         from mcp_manager.exceptions import McpManagerError
 
