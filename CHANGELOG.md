@@ -283,7 +283,9 @@ or publishing; 0.9.0 is the preceding published release.
 - Added `.env` and credential patterns to `.gitignore`
 - Security workflow: `pip-audit` + `bandit` on push/PR
 
-[Unreleased]: https://github.com/AreteDriver/mcp-manager/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/AreteDriver/mcp-manager/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/AreteDriver/mcp-manager/compare/v1.0.2...v1.0.3
+[1.0.2]: https://github.com/AreteDriver/mcp-manager/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/AreteDriver/mcp-manager/compare/v0.9.0...v1.0.1
 [0.9.0]: https://github.com/AreteDriver/mcp-manager/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/AreteDriver/mcp-manager/compare/v0.7.1...v0.8.0

@@ -12,7 +12,7 @@
 
 ## Inspect a configuration without applying changes
 
-**Published version:** Arete MCP v1.0.1 is available on [PyPI](https://pypi.org/project/arete-mcp/1.0.1/) and [GitHub Releases](https://github.com/AreteDriver/mcp-manager/releases/tag/v1.0.1).
+**Latest verified release:** Arete MCP v1.0.3 is available on [PyPI](https://pypi.org/project/arete-mcp/1.0.3/) and [GitHub Releases](https://github.com/AreteDriver/mcp-manager/releases/tag/v1.0.3).
 
 With Arete MCP installed, run these commands from the directory containing `.mcp-manager.yml`. Use `project export` to preview that file. By default, `arete-mcp sync --ide cursor --dry-run` previews servers discovered in user-level client configurations.
 
@@ -34,7 +34,7 @@ Check the destination printed by the preview and review the server entries in `.
 
 ## Current status and limitations
 
-The v1.0.1 release wheel passed configuration round-trip checks for five client formats. These checks did not launch the installed clients. See the [release notes](https://github.com/AreteDriver/mcp-manager/releases/tag/v1.0.1) for the scope of live client testing. It manages configuration and diagnostics; it does not host MCP servers or guarantee the behavior of third-party servers and clients. See [Status](#status), [Production Readiness](docs/production-readiness.md), and [Security](SECURITY.md) for the supported contract.
+Automated configuration checks cover five client formats. Separately, Codex and Claude Code each loaded an exported config in an isolated profile and called one local demo tool using v1.0.3. That smoke test did not cover installed Claude Desktop, Cursor, or Windsurf. Try the [two-client demo](docs/concepts.md). Arete MCP manages configuration and diagnostics; it does not host MCP servers or guarantee the behavior of third-party servers and clients. See [Status](#status), [Production Readiness](docs/production-readiness.md), and [Security](SECURITY.md) for the supported contract.
 
 ## Why Arete MCP?
 
@@ -74,7 +74,7 @@ Your team can't share configs via git. Switching projects means manual copy-past
 
 ```bash
 # In a fresh virtual environment
-python -m pip install arete-mcp==1.0.1
+python -m pip install arete-mcp==1.0.3
 arete-mcp --version
 
 # See every MCP server across every IDE
@@ -292,12 +292,11 @@ arete-mcp audit serve
 Built-in probes cover [HackerOne Category 3](https://hackerone.com/anthropic): tool/parameter misrepresentation in permission prompts. Each probe registers misleading metadata but returns a safe JSON marker — no actual behavior is executed. Supports custom `--probe-spec` YAML files for private threat models.
 
 ### 🔒 CI Gate / GitHub Action
-Validate `.mcp-manager.yml` on every PR. Use the versioned action after
-publication, or pin a reviewed full commit SHA before publication:
+Validate `.mcp-manager.yml` on every PR. Use the published versioned action or pin a reviewed full commit SHA:
 
 ```yaml
 # .github/workflows/mcp-validate.yml
-- uses: AreteDriver/mcp-manager@v1.0.1
+- uses: AreteDriver/mcp-manager@v1.0.3
   with:
     path: "."
     strict: "false"

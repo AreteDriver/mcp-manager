@@ -6,32 +6,26 @@ Get arete-mcp running in under 2 minutes.
 
 ## 1. Install
 
-Install the current PyPI release in a virtual environment:
+Create and activate a virtual environment, then install the verified [v1.0.3 release](https://pypi.org/project/arete-mcp/1.0.3/):
 
 ```bash
-python -m pip install arete-mcp
-mcp-manager --version
-```
-
-The examples below use the v1 command, `arete-mcp`. On 0.9.0, use
-`mcp-manager` instead. For the v1 candidate, install from the root of a candidate
-checkout in a separate virtual environment:
-
-```bash
-python -m pip install .
+python -m pip install arete-mcp==1.0.3
 arete-mcp --version
 ```
 
-### Upgrade from 0.9.0
+Expect version `1.0.3`. The original `mcp-manager` command remains available
+as an alias. For a credential-free walkthrough with two isolated client
+profiles, start with the [two-client demo](concepts.md).
 
-After v1.0.1 is published, run the upgrade in the same environment used for
-0.9.0. The upgrade itself does not migrate project or client config files.
-Back up important client configs before applying any subsequent changes.
+### Upgrade from an older release
+
+Run the upgrade in the environment where you installed Arete MCP. Installing
+the new version does not change your project or client configurations. Back
+up important client configs before applying subsequent changes.
 
 ```bash
-python -m pip install --upgrade 'arete-mcp==1.0.1'
+python -m pip install --upgrade 'arete-mcp==1.0.3'
 arete-mcp --version
-mcp-manager --version  # Compatibility alias
 ```
 
 ---
@@ -58,13 +52,13 @@ Example output:
 
 ## 3. Check Health
 
-Make sure they actually work:
+Run deep health checks only on configurations you trust; the command starts configured stdio servers and connects to configured remote servers:
 
 ```bash
 arete-mcp health --deep
 ```
 
-This spawns each stdio server, runs the MCP handshake, calls `tools/list`, and validates dependencies are on PATH.
+This spawns each stdio server, runs an MCP handshake and lists tools. It does not prove that a particular installed client can load the config and invoke a tool.
 
 Static target diagnostics are faster and do not start servers:
 
@@ -161,8 +155,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install arete-mcp
-      - run: mcp-manager validate --strict
+      - run: python -m pip install arete-mcp==1.0.3
+      - run: arete-mcp validate --strict
 ```
 
 Catches missing env vars, broken commands, and failing servers before merge.
