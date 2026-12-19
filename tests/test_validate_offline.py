@@ -48,7 +48,7 @@ def test_offline_resolves_local_without_starting_servers(tmp_path: Path, monkeyp
     config.write_text("extends: base.yml\n")
     result = runner.invoke(app, ["validate", "--offline", "--path", str(config)])
     assert result.exit_code == 0
-    assert "is valid" in result.output
+    assert "is valid" in " ".join(result.output.split())
     telemetry.assert_not_called()
 
 
