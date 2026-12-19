@@ -187,6 +187,7 @@ class ServerMonitor:
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             env=env,
+            cwd=cfg.cwd,
         )
 
     def _summary(self) -> dict[str, Any]:
