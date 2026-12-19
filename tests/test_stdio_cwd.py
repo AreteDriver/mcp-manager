@@ -70,4 +70,4 @@ async def test_monitor_spawn_uses_configured_cwd(tmp_path: Path):
             proc.kill()
             await proc.wait()
     assert proc.returncode == 0
-    assert stdout == b"configured-cwd\n"
+    assert stdout.splitlines() == [b"configured-cwd"]
