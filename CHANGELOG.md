@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.4]
+
+### Fixed
+
+- Active stdio health checks and monitoring now launch MCP servers in their configured working directory, so relative server entry points resolve as intended.
+
 ## [1.0.3]
 
 ### Fixed
@@ -283,7 +289,8 @@ or publishing; 0.9.0 is the preceding published release.
 - Added `.env` and credential patterns to `.gitignore`
 - Security workflow: `pip-audit` + `bandit` on push/PR
 
-[Unreleased]: https://github.com/AreteDriver/mcp-manager/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/AreteDriver/mcp-manager/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/AreteDriver/mcp-manager/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/AreteDriver/mcp-manager/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/AreteDriver/mcp-manager/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/AreteDriver/mcp-manager/compare/v0.9.0...v1.0.1
