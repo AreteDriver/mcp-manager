@@ -69,6 +69,7 @@ def parse_project_config(
     path: Path,
     *,
     resolve_extends: bool = True,
+    offline: bool = False,
     _visited: set[str] | None = None,
 ) -> dict[str, Any]:
     """Parse a .mcp-manager.yml file.
@@ -80,6 +81,7 @@ def parse_project_config(
     Args:
         path: Path to the YAML file.
         resolve_extends: Whether to resolve ``extends`` references.
+        offline: Reject remote includes, including through local inheritance.
         _visited: Internal set to detect circular extends.
 
     Returns:
@@ -100,13 +102,16 @@ def parse_project_config(
     if not isinstance(raw, dict):
         raise WritebackError(f"{path} must contain a YAML mapping")
 
+    if offline and not isinstance(raw.get("servers", {}), dict):
+        raise WritebackError("'servers' must be a mapping")
+
     if resolve_extends and "extends" in raw:
         visited = _visited or set()
         canonical = str(path.resolve())
         if canonical in visited:
             raise WritebackError(f"Circular extends reference detected: {path}")
         visited.add(canonical)
-        raw = _resolve_extends(raw, path.parent, visited)
+        raw = _resolve_extends(raw, path.parent, visited, offline=offline)
         visited.discard(canonical)
 
     project = raw.get("project", "")
@@ -119,7 +124,7 @@ def parse_project_config(
     return result
 
 
-def validate_project_config(path: Path) -> list[str]:
+def validate_project_config(path: Path, *, offline: bool = False) -> list[str]:
     """Validate a .mcp-manager.yml file.
 
     Checks:
@@ -137,7 +142,7 @@ def validate_project_config(path: Path) -> list[str]:
     errors: list[str] = []
 
     try:
-        data = parse_project_config(path)
+        data = parse_project_config(path, offline=offline)
     except WritebackError as exc:
         return [str(exc)]
 
@@ -251,6 +256,7 @@ def _resolve_extends(
     visited: set[str],
     *,
     allow_local: bool = True,
+    offline: bool = False,
 ) -> dict[str, Any]:
     """Resolve ``extends`` references and merge configs.
 
@@ -282,7 +288,9 @@ def _resolve_extends(
     merged: dict[str, Any] = {"project": "", "servers": {}}
 
     for source in sources:
-        base = _fetch_base_config(source, base_dir, visited, allow_local=allow_local)
+        base = _fetch_base_config(
+            source, base_dir, visited, allow_local=allow_local, offline=offline
+        )
         merged["project"] = base.get("project", merged["project"])
         base_servers = base.get("servers", {})
         if isinstance(base_servers, dict):
@@ -308,6 +316,7 @@ def _fetch_base_config(
     visited: set[str],
     *,
     allow_local: bool = True,
+    offline: bool = False,
 ) -> dict[str, Any]:
     """Fetch and parse a single base config source.
 
@@ -325,7 +334,10 @@ def _fetch_base_config(
         path = Path(source[7:])
         if not path.is_absolute():
             path = base_dir / path
-        return parse_project_config(path, _visited=visited)
+        return parse_project_config(path, offline=offline, _visited=visited)
+
+    if offline and source.startswith(("github:", "http://", "https://")):
+        raise WritebackError("Remote extends are not allowed with --offline")
 
     if source.startswith("github:"):
         source = _github_to_raw_url(source)
@@ -339,7 +351,7 @@ def _fetch_base_config(
     local_path = base_dir / source
     if not local_path.is_file():
         raise WritebackError(f"Extends source not found: {source} (looked in {base_dir})")
-    return parse_project_config(local_path, _visited=visited)
+    return parse_project_config(local_path, offline=offline, _visited=visited)
 
 
 def _github_to_raw_url(source: str) -> str:
