@@ -83,6 +83,7 @@ def sync_servers_impl(
 def validate_ci_impl(
     path: Path | None,
     strict: bool,
+    offline: bool = False,
 ) -> None:
     """Validate .mcp-manager.yml (for CI gates)."""
     from mcp_manager.project_config import (
@@ -91,7 +92,8 @@ def validate_ci_impl(
         validate_project_config,
     )
 
-    track_command("validate")
+    if not offline:
+        track_command("validate")
     target = path or Path.cwd()
     if target.is_dir():
         target = target / DEFAULT_FILENAME
@@ -100,7 +102,10 @@ def validate_ci_impl(
         console.print(f"[red]Config not found:[/red] {target}")
         raise McpManagerError(f"Config not found: {target}")
 
-    errors = validate_project_config(target)
+    if strict and offline:
+        raise McpManagerError("--offline cannot be combined with --strict")
+
+    errors = validate_project_config(target, offline=offline)
     if errors:
         console.print(f"[red]{len(errors)} error(s) found:[/red]")
         for err in errors:

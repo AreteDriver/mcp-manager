@@ -394,10 +394,19 @@ def validate_ci(
     strict: bool = typer.Option(
         False, "--strict", help="Also run deep health checks on discovered servers."
     ),
+    offline: bool = typer.Option(
+        False,
+        "--offline",
+        help="Validate local config and includes without network fetches or server launches.",
+    ),
 ) -> None:
     """Validate .mcp-manager.yml (for CI gates)."""
+    if offline and strict:
+        raise typer.BadParameter(
+            "--offline cannot be combined with --strict", param_hint="--offline"
+        )
     try:
-        validate_ci_impl(path=path, strict=strict)
+        validate_ci_impl(path=path, strict=strict, offline=offline)
     except McpManagerError:
         raise typer.Exit(1) from None
 
