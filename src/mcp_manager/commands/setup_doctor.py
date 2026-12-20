@@ -78,7 +78,10 @@ def check_server(server: McpServer, root: Path, raw: dict[str, Any]) -> str | No
         command = stdio.command
         if "/" in command or "\\" in command:
             command = str(cwd / command)
-        if not shutil.which(command):
+        search = stdio.env.get("PATH", os.environ.get("PATH", os.defpath))
+        # Child PATH entries are relative to the server's working directory.
+        lookup = os.pathsep.join(str(cwd / part) for part in search.split(os.pathsep))
+        if not shutil.which(command, path=lookup):
             return "executable"
         if re.fullmatch(r"python(?:[0-9.]+)?(?:\.exe)?", Path(command).name.lower()) and stdio.args:
             script = stdio.args[0]

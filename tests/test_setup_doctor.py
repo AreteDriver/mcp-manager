@@ -196,3 +196,22 @@ def test_codex_env(tmp_path, monkeypatch):
     assert run(tmp_path, "-t", "codex", code=1)[0]["reason"] == "environment"
     monkeypatch.setenv("PRIVATE_UNSET", "PRIVATE")
     assert run(tmp_path, "-t", "codex")[0]["status"] == "validated"
+
+
+@pytest.mark.parametrize("location", ["absolute", "relative", "excluded"])
+def test_server_path_overrides_parent(tmp_path, monkeypatch, location):
+    cwd = tmp_path / "work"
+    binaries = cwd / "PRIVATE"
+    binaries.mkdir(parents=True)
+    command = "doctor-test.exe" if os.name == "nt" else "doctor-test"
+    binary = binaries / command
+    binary.write_text("never execute")
+    binary.chmod(0o700)
+    excluded = location == "excluded"
+    monkeypatch.setenv("PATH", str(binaries if excluded else tmp_path))
+    search = {"absolute": str(binaries), "relative": binaries.name, "excluded": str(tmp_path)}
+    entry = {"command": command, "cwd": str(cwd), "env": {"PATH": search[location]}}
+    (tmp_path / ".mcp.json").write_text(json.dumps({"mcpServers": {"local": entry}}))
+    row = run(tmp_path, "-t", "claude-code", code=1 if excluded else 0)[0]
+    assert row["status"] == ("failed" if excluded else "validated")
+    assert row["reason"] == ("executable" if excluded else None)

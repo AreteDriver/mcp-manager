@@ -27,7 +27,7 @@ args = ["-V"]
 
 These examples deliberately print a version and exit if manually launched. They demonstrate why static success alone cannot prove an MCP connection. For real server configuration see the [two-client walkthrough](concepts.md).
 
-An entry number counts from 1 in file order. For `environment`, inspect that entry's Codex `env_vars`, bearer and header variable names or required `${NAME}` references. Set missing variables in the invoking shell and retry. For `dependency`, check the first Python script argument and absolute file arguments. Relative executables use the project root or declared working directory. The checks assume the current PATH, treat absolute arguments as files and cannot resolve package-manager dependencies, client policy, variable defaults or remote availability.
+An entry number counts from 1 in file order. For `environment`, inspect that entry's Codex `env_vars`, bearer and header variable names or required `${NAME}` references. Set missing variables in the invoking shell and retry. For `dependency`, check the first Python script argument and absolute file arguments. Relative executables use the project root or declared working directory. Executable lookup uses the server's PATH override when present, otherwise the invoking shell's PATH. Relative search directories use the server working directory. The checks treat absolute arguments as files and cannot resolve package-manager dependencies, client policy, variable defaults or remote availability.
 
 ## Verify a client
 
