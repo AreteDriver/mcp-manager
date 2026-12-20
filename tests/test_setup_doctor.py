@@ -1,0 +1,128 @@
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from mcp_manager import doctor_probe as probe
+
+
+def run(root, *args, code=0):
+    result = subprocess.run(
+        [sys.executable, "-m", "mcp_manager", "doctor", str(root), "--json", *args],
+        env={**os.environ, "PYTHONPATH": str(Path(probe.__file__).resolve().parents[1])},
+        capture_output=True,
+        text=True,
+        timeout=35,
+    )
+    assert "PRIVATE" not in result.stdout + result.stderr
+    assert result.returncode == code, result
+    report = json.loads(result.stdout)
+    assert report["schema_version"] == 1 and report["exit_code"] == code
+    return report["results"]
+
+
+def test_absent(tmp_path):
+    assert [r["status"] for r in run(tmp_path, code=3)] == ["not_configured"] * 2
+
+
+@pytest.mark.parametrize(
+    ("text", "failure"),
+    [
+        ('{"PRIVATE":', "format"),
+        ('{"mcpServers":{"PRIVATE":3}}', "format"),
+        ('{"mcpServers":{"PRIVATE":{"command":"does-not-exist-PRIVATE"}}}', "executable"),
+        (
+            '{"mcpServers":{"PRIVATE":{"command":"python3","env":{"X":"${PRIVATE_UNSET}"}}}}',
+            "environment",
+        ),
+        ('{"mcpServers":{"PRIVATE":{"type":"http","url":"PRIVATE"}}}', "format"),
+    ],
+)
+def test_redaction(tmp_path, text, failure):
+    (tmp_path / ".mcp.json").write_text(text)
+    row = run(tmp_path, "-t", "claude-code", code=1)[0]
+    assert row["reason"] == failure and row["passed"][0] == "configured"
+    assert row["remediation"]
+
+
+@pytest.mark.skipif(os.name != "posix", reason="process groups")
+def test_separate_evidence(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    directory = tmp_path / ".codex"
+    directory.mkdir()
+    marker = tmp_path / "PRIVATE"
+    (directory / "config.toml").write_text(
+        f'[mcp_servers.PRIVATE]\ncommand="/usr/bin/touch"\nargs=["{marker.name}"]'
+    )
+    args = ("-t", "codex")
+    assert [r["status"] for r in run(tmp_path, *args)] == ["validated"]
+    rows = run(tmp_path, *args, "--fixture")
+    assert [r["status"] for r in rows] == ["validated", "protocol_verified"]
+    assert rows[1]["passed"] == ["initialize", "negotiate", "discover"]
+    assert not marker.exists()
+    assert (
+        run(tmp_path, *args, "--client-bin", "/missing/PRIVATE", code=3)[1]["status"]
+        == "unverified"
+    )
+
+
+@pytest.mark.skipif(os.name != "posix", reason="process groups")
+@pytest.mark.parametrize(("stage", "count"), [("initialize", 0), ("negotiate", 1), ("discover", 2)])
+async def test_protocol_failures(tmp_path, monkeypatch, stage, count):
+    script = tmp_path / "server.py"
+    source = probe.FIXTURE.read_text()
+    source = source.replace(
+        *{
+            "initialize": ("import json", "raise ValueError('PRIVATE')"),
+            "negotiate": ('params["protocolVersion"]', '"bad"'),
+            "discover": ('"name": "check"', '"name": "other"'),
+        }[stage]
+    )
+    script.write_text(source)
+    monkeypatch.setattr(probe, "FIXTURE", script)
+    passed = []
+    assert await probe.probe("codex", None, passed) == stage
+    assert len(passed) == count
+
+
+@pytest.mark.skipif(os.name != "posix", reason="process groups")
+async def test_timeout_reaps(tmp_path, monkeypatch):
+    pid = tmp_path / "pid"
+    script = tmp_path / "server.py"
+    script.write_text(
+        f'import time,os\nopen({str(pid)!r},"w").write(str(os.getpid()))\ntime.sleep(60)'
+    )
+    monkeypatch.setattr(probe, "FIXTURE", script)
+    assert await probe.probe("codex", None, [], timeout=1) == "timeout"
+    with pytest.raises(ProcessLookupError):
+        os.kill(int(pid.read_text()), 0)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="process groups")
+async def test_bad_receipt(tmp_path):
+    binary = tmp_path / "client"
+    binary.write_text("""#!/usr/bin/env python3
+import json,sys
+for line in sys.stdin:
+    req=json.loads(line)
+    if 'id' in req:
+        print(json.dumps(dict(id=req['id'],result=dict(thread=dict(id='1'),
+              content=[dict(text='PRIVATE')]))),flush=True)
+""")
+    binary.chmod(0o700)
+    passed = []
+    assert await probe.probe("codex", binary, passed) == "invoke"
+    assert passed[-1] == "client_ready"
+
+
+@pytest.mark.parametrize(
+    ("target", "key"), [("codex", "DOCTOR_CODEX"), ("claude-code", "DOCTOR_CLAUDE")]
+)
+def test_installed_client(tmp_path, target, key):
+    if not os.environ.get(key):
+        pytest.skip("Requires explicit trusted client path")
+    row = run(tmp_path, "-t", target, "--client-bin", os.environ[key], code=3)[1]
+    assert row["status"] == "client_verified" and row["passed"][-1] == "invoke"

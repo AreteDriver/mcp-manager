@@ -316,6 +316,13 @@ def targets(
 
 @app.command(name="doctor")
 def doctor(
+    directory: Path | None = typer.Argument(None, help="Setup Doctor project directory."),
+    fixture: bool = typer.Option(False, "--fixture", help="Probe bundled fixture only."),
+    client_bin: Path | None = typer.Option(
+        None,
+        "--client-bin",
+        help="Launch trusted absolute client binary against fixture. Requires --target.",
+    ),
     target: str | None = typer.Option(None, "--target", "-t", help="Check one target."),
     project: Path | None = typer.Option(
         None, "--project", "-p", help="Also check project-scoped target configs."
@@ -333,6 +340,14 @@ def doctor(
     json: bool = typer.Option(False, "--json", help="Output as JSON."),
 ) -> None:
     """Diagnose target configs or probe one server's protocol compatibility."""
+    if directory is not None or fixture or client_bin:
+        from mcp_manager.commands.setup_doctor import setup
+
+        if directory is None or project or protocol_server is not None or strict_modern:
+            raise typer.BadParameter(
+                "Use doctor DIR separately from legacy project/protocol options."
+            )
+        return setup(directory, target, fixture, client_bin, json)
     try:
         doctor_impl(
             target=target,
