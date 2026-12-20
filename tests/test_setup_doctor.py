@@ -5,11 +5,23 @@ import sys
 from pathlib import Path
 
 import pytest
+from typer.testing import CliRunner
 
+from mcp_manager import doctor_fixture
 from mcp_manager import doctor_probe as probe
+from mcp_manager.cli import app
 
 
 def run(root, *args, code=0):
+    result_cli = CliRunner().invoke(app, ["doctor", str(root), "--json", *args])
+    assert "PRIVATE" not in result_cli.output
+    assert result_cli.exit_code == code, result_cli.output
+    report = json.loads(result_cli.stdout)
+    assert report["schema_version"] == 1 and report["exit_code"] == code
+    return report["results"]
+
+
+def installed_run(root, *args, code=0):
     result = subprocess.run(
         [sys.executable, "-m", "mcp_manager", "doctor", str(root), "--json", *args],
         env={**os.environ, "PYTHONPATH": str(Path(probe.__file__).resolve().parents[1])},
@@ -32,6 +44,9 @@ def test_absent(tmp_path):
     ("text", "failure"),
     [
         ('{"PRIVATE":', "format"),
+        ('{"mcpServers":{"a":{"type":"http","command":"python3"}}}', "format"),
+        ('{"mcpServers":{"a":{"type":"http","url":"https://example.invalid:bad"}}}', "format"),
+        ('{"mcpServers":{"a":{"command":"PRIVATE","command":"python3"}}}', "format"),
         ('{"mcpServers":{"PRIVATE":3}}', "format"),
         ('{"mcpServers":{"PRIVATE":{"command":"does-not-exist-PRIVATE"}}}', "executable"),
         (
@@ -42,7 +57,7 @@ def test_absent(tmp_path):
     ],
 )
 def test_redaction(tmp_path, text, failure):
-    (tmp_path / ".mcp.json").write_text(text)
+    (tmp_path / ".mcp.json").write_text(text.replace('"python3"', json.dumps(sys.executable)))
     row = run(tmp_path, "-t", "claude-code", code=1)[0]
     assert row["reason"] == failure and row["passed"][0] == "configured"
     assert row["remediation"]
@@ -124,5 +139,60 @@ for line in sys.stdin:
 def test_installed_client(tmp_path, target, key):
     if not os.environ.get(key):
         pytest.skip("Requires explicit trusted client path")
-    row = run(tmp_path, "-t", target, "--client-bin", os.environ[key], code=3)[1]
+    row = installed_run(tmp_path, "-t", target, "--client-bin", os.environ[key], code=3)[1]
     assert row["status"] == "client_verified" and row["passed"][-1] == "invoke"
+
+
+def test_recovery(tmp_path):
+    script = tmp_path / "PRIVATE.py"
+    config = tmp_path / ".mcp.json"
+    config.write_text(
+        json.dumps({"mcpServers": {"PRIVATE": {"command": sys.executable, "args": [script.name]}}})
+    )
+    args = ["doctor", str(tmp_path), "-t", "claude-code"]
+    runner = CliRunner()
+    broken = runner.invoke(app, args)
+    assert broken.exit_code == 1 and "dependency" in broken.output
+    assert "PRIVATE" not in broken.output
+    script.write_text("raise RuntimeError")
+    healthy = runner.invoke(app, args)
+    assert healthy.exit_code == 0 and "validated" in healthy.output
+    assert "PRIVATE" not in healthy.output
+    assert installed_run(tmp_path, "-t", "claude-code")[0]["status"] == "validated"
+
+
+def test_receipt_requires_discovery(tmp_path, monkeypatch, capsys):
+    import io
+
+    receipt = tmp_path / "receipt"
+    call = dict(method="tools/call", params={"name": "check"})
+    requests = [
+        call,
+        dict(method="initialize", params={"protocolVersion": "test"}),
+        dict(method="notifications/initialized"),
+        call,
+        dict(method="tools/list"),
+        dict(method="ping"),
+        call,
+    ]
+    monkeypatch.setattr(
+        sys,
+        "stdin",
+        io.StringIO("".join(json.dumps(dict(id=i, **r)) + "\n" for i, r in enumerate(requests))),
+    )
+    doctor_fixture.serve(str(receipt))
+    replies = {r["id"]: r for r in map(json.loads, capsys.readouterr().out.splitlines())}
+    assert "error" in replies[0] and "error" in replies[3]
+    assert replies[6]["result"]["content"][0]["text"] == receipt.read_text()
+
+
+def test_codex_env(tmp_path, monkeypatch):
+    directory = tmp_path / ".codex"
+    directory.mkdir()
+    (directory / "config.toml").write_text(
+        "[mcp_servers.demo]\ncommand='" + sys.executable + "'\nenv_vars=['PRIVATE_UNSET']"
+    )
+    monkeypatch.delenv("PRIVATE_UNSET", raising=False)
+    assert run(tmp_path, "-t", "codex", code=1)[0]["reason"] == "environment"
+    monkeypatch.setenv("PRIVATE_UNSET", "PRIVATE")
+    assert run(tmp_path, "-t", "codex")[0]["status"] == "validated"

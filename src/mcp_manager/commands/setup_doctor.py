@@ -25,7 +25,7 @@ FIX = {
     "read": "Use a readable regular config file up to 1 MiB.",
     "cwd": "Correct the server working directory.",
     "executable": "Correct the executable path or PATH and check execute permission.",
-    "dependency": "Restore the referenced absolute argument file.",
+    "dependency": "Check the Python script or absolute argument path.",
     "environment": "Set required environment references for this entry and rerun.",
     "unsupported": "Use a supported client on POSIX.",
     "permission": "Allow local subprocesses and, for Claude Code, loopback binding.",
@@ -62,6 +62,13 @@ class Result:
         return self
 
 
+def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate configuration key")
+    return result
+
+
 def check_server(server: McpServer, root: Path, raw: dict[str, Any]) -> str | None:
     refs = re.findall(r"\$\{([A-Za-z_][A-Za-z_0-9]*)\}", json.dumps(raw))
     if stdio := server.stdio_config:
@@ -73,12 +80,21 @@ def check_server(server: McpServer, root: Path, raw: dict[str, Any]) -> str | No
             command = str(cwd / command)
         if not shutil.which(command):
             return "executable"
+        if re.fullmatch(r"python(?:[0-9.]+)?(?:\.exe)?", Path(command).name.lower()) and stdio.args:
+            script = stdio.args[0]
+            if not script.startswith("-") and not (cwd / script).exists():
+                return "dependency"
         if any(Path(a).is_absolute() and not Path(a).exists() for a in stdio.args):
             return "dependency"
         refs.extend(v for v in stdio.env_vars if isinstance(v, str))
     if network := server.network_config:
         url = urlsplit(network.url)
-        if url.scheme not in {"http", "https"} or not url.hostname:
+        if (
+            url.scheme not in {"http", "https"}
+            or not url.hostname
+            or url.port == 0
+            or any(c.isspace() for c in network.url)
+        ):
             return "format"
         refs.extend(network.env_headers.values())
         if network.bearer_token_env_var:
@@ -107,7 +123,7 @@ def inspect_project(adapter: TargetAdapter, root: Path) -> Result:
         if adapter.name == "codex":
             table = tomllib.loads(text).get("mcp_servers", {})
         else:
-            table = json.loads(text).get("mcpServers", {})
+            table = json.loads(text, object_pairs_hook=unique_object).get("mcpServers", {})
         servers = adapter.parse(text, source_path=path, strict=True)
         if not isinstance(table, dict) or len(table) != len(servers):
             return row.stop("format")
@@ -116,8 +132,12 @@ def inspect_project(adapter: TargetAdapter, root: Path) -> Result:
         for row.entry, server in enumerate(servers, 1):
             raw = table[server.name]
             if (
-                "command" in raw
-                and "url" in raw
+                ("command" in raw and ("url" in raw or "serverUrl" in raw))
+                or ("command" in raw and raw.get("type", "stdio") != "stdio")
+                or (
+                    "command" not in raw
+                    and raw.get("type", "http") not in ("http", "sse", "streamable-http")
+                )
                 or not isinstance(raw.get("command", ""), str)
                 or not isinstance(raw.get("url", ""), str)
                 or not isinstance(raw.get("cwd", ""), str)
