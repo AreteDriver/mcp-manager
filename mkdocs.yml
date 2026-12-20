@@ -44,6 +44,7 @@ nav:
   - Home: index.md
   - Quickstart: quickstart.md
   - Example and concept map: concepts.md
+  - Setup Doctor: setup-doctor.md
   - Configuration: configuration.md
   - Authentication: authentication.md
   - Production Readiness: production-readiness.md

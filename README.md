@@ -10,6 +10,12 @@
 [![PyPI](https://img.shields.io/pypi/v/arete-mcp.svg)](https://pypi.org/project/arete-mcp/)
 [![Downloads](https://img.shields.io/pypi/dm/arete-mcp.svg)](https://pypi.org/project/arete-mcp/)
 
+## Setup Doctor (development branch)
+
+Run `arete-mcp doctor .` to check Codex and Claude Code project files without running their commands. Add `--fixture` to test MCP initialization and tool discovery. Only a separate call through a trusted client executable can earn **client_verified**, and that result applies only to the bundled fixture.
+
+[Run the five-minute check, interpret JSON, and reproduce both client tests](docs/setup-doctor.md).
+
 ## Inspect a configuration without applying changes
 
 **Latest verified release:** Arete MCP v1.0.3 is available on [PyPI](https://pypi.org/project/arete-mcp/1.0.3/) and [GitHub Releases](https://github.com/AreteDriver/mcp-manager/releases/tag/v1.0.3).
