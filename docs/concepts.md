@@ -66,6 +66,9 @@ An ordinary interactive session may require its own model or sign-in; the
 project's verification used Codex's direct tool call and a loopback model
 stub for Claude Code. Neither test used a live model or your real settings.
 
+For a reproducible Linux check of Codex discovery and invocation, see the
+[installed-client verification walkthrough](installed-client-verification.md).
+
 ## Concept map
 
 The [architecture diagram](https://github.com/AreteDriver/mcp-manager#architecture)
