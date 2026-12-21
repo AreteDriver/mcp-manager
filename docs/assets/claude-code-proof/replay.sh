@@ -2,23 +2,18 @@
 set -euo pipefail
 umask 077
 here=$(cd -- "$(dirname -- "$0")" && pwd)
-if [ "$#" -ne 3 ]; then
-  echo "Usage: bash replay.sh /absolute/path/to/arete-mcp /absolute/path/to/python /absolute/path/to/claude" >&2
+if [ "$#" -ne 2 ]; then
+  echo "Usage: bash replay.sh /absolute/path/to/python /absolute/path/to/claude" >&2
   exit 2
 fi
-arete=$1 python=$2 claude=$3
-for path in "$arete" "$python" "$claude"; do
+python=$1 claude=$2
+for path in "$python" "$claude"; do
   [[ $path = /* && -x $path ]] || exit 2
 done
 work=$(mktemp -d /tmp/arete-claude-docs.XXXXXXXX)
 trap 'rm -rf -- "$work"' EXIT
 mkdir "$work/tmp" "$work/home" "$work/home/.claude" "$work/project"
 cp "$here/server.py" "$here/mock.py" "$work/project/"
-"$python" - <<'PY'
-from importlib.metadata import version
-assert (version("arete-mcp"), version("mcp")) == ("1.0.4", "2.4.0")
-PY
-env -i HOME="$work/home" TMPDIR="$work/tmp" PATH=/usr/bin:/bin "$claude" --version
 "$python" - "$work" "$python" <<'PY'
 import json,sys
 from pathlib import Path
@@ -30,9 +25,24 @@ run_local() {
     bwrap --unshare-net --die-with-parent --ro-bind / / --dev /dev --proc /proc \
     --bind "$work" "$work" --chdir "$work/project" "$@"
 }
-run_local "$arete" project export --ide claude-code --path "$work/project" --create --dry-run
+exporter=$(cat <<'PYCODE'
+from importlib.metadata import PackageNotFoundError, distribution, version
+
+try:
+    arete = distribution("arete-mcp")
+    if (arete.version, version("mcp")) != ("1.0.4", "2.4.0"):
+        raise ValueError("version mismatch")
+except (PackageNotFoundError, ValueError):
+    raise SystemExit("Use Python with arete-mcp==1.0.4 and mcp==2.4.0.")
+
+entry = next(ep for ep in arete.entry_points if ep.group == "console_scripts" and ep.name == "arete-mcp")
+entry.load()()
+PYCODE
+)
+run_local "$claude" --version
+run_local "$python" -I -c "$exporter" project export --ide claude-code --path "$work/project" --create --dry-run
 test ! -e "$work/home/.claude.json"
-run_local "$arete" project export --ide claude-code --path "$work/project" --create
+run_local "$python" -I -c "$exporter" project export --ide claude-code --path "$work/project" --create
 "$python" - "$work" "$python" <<'PY'
 import json,sys
 from pathlib import Path

@@ -15,14 +15,14 @@ Download/install dependencies before the offline exercise, or use a trusted loca
 
 Save [replay.sh](assets/claude-code-proof/replay.sh), [server.py](assets/claude-code-proof/server.py), and [mock.py](assets/claude-code-proof/mock.py) in the same directory. Review the files before running them: a configured stdio server executes the specified local command. Run from that directory:
 
-    bash replay.sh "$PWD/.venv/bin/arete-mcp" "$PWD/.venv/bin/python" "$(command -v claude)"
+    bash replay.sh "$PWD/.venv/bin/python" "$(command -v claude)"
 
 The recorded replay used an already-installed pinned package pair, a new project, and a new Claude profile.
 
 ## What the runner checks
 
 1. It creates a disposable home and a project containing only the sample. The sample declares one local stdio server in .mcp-manager.yml.
-2. It runs `arete-mcp project export --ide claude-code --path PROJECT --create --dry-run` and asserts that the preview did not create the Claude config. It reruns without `--dry-run` and checks the temporary .claude.json contains exactly the expected server command and arguments.
+2. It loads the Arete MCP exporter from the supplied Python environment after checking both package versions. It runs `arete-mcp project export --ide claude-code --path PROJECT --create --dry-run` and asserts that the preview did not create the Claude config. It reruns without `--dry-run` and checks the temporary .claude.json contains exactly the expected server command and arguments.
 3. It starts a loopback-only scripted model stub inside a Linux namespace with no external network. The installed Claude Code binary discovers `mcp__demo__demo_status`, invokes it through the exported stdio config, and passes back the actual tool response. The stub checks the exact “MCP demo OK” value and rejects tool errors; the model text is not used as proof. There is no real model, sign-in, or API credential.
 4. It prints the receipt and disposes of the temporary home and project on exit. It does not change the normal Claude profile. The host mounts are read-only outside scratch during the export and invocation.
 
