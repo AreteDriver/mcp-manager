@@ -10,9 +10,15 @@
 [![PyPI](https://img.shields.io/pypi/v/arete-mcp.svg)](https://pypi.org/project/arete-mcp/)
 [![Downloads](https://img.shields.io/pypi/dm/arete-mcp.svg)](https://pypi.org/project/arete-mcp/)
 
+## Setup Doctor (1.1.0 candidate)
+
+Run `arete-mcp doctor .` to check Codex and Claude Code project files without running their commands. Add `--fixture` to test MCP initialization and tool discovery. Only a separate call through a trusted client executable can earn **client_verified**, and that result applies only to the bundled fixture.
+
+[Run Setup Doctor, interpret JSON, and reproduce both client tests](docs/setup-doctor.md).
+
 ## Inspect a configuration without applying changes
 
-**Latest verified release:** Arete MCP v1.0.3 is available on [PyPI](https://pypi.org/project/arete-mcp/1.0.3/) and [GitHub Releases](https://github.com/AreteDriver/mcp-manager/releases/tag/v1.0.3).
+**Previously verified release:** Arete MCP v1.0.3 is available on [PyPI](https://pypi.org/project/arete-mcp/1.0.3/) and [GitHub Releases](https://github.com/AreteDriver/mcp-manager/releases/tag/v1.0.3).
 
 With Arete MCP installed, run these commands from the directory containing `.mcp-manager.yml`. Use `project export` to preview that file. By default, `arete-mcp sync --ide cursor --dry-run` previews servers discovered in user-level client configurations.
 

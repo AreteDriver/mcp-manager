@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0]
+
+### Added
+
+- Run `arete-mcp doctor .` to validate Codex and Claude Code project configurations without launching project commands.
+- Use `--fixture` for independent MCP discovery or specify a trusted client with `--target` and `--client-bin` to verify a tool call in an isolated profile on POSIX. Versioned JSON keeps project and fixture results separate.
+
 ## [1.0.4]
 
 ### Fixed

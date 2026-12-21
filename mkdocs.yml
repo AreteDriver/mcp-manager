@@ -44,6 +44,7 @@ nav:
   - Home: index.md
   - Quickstart: quickstart.md
   - Example and concept map: concepts.md
+  - Setup Doctor: setup-doctor.md
   - Installed-client verification: installed-client-verification.md
   - Configuration: configuration.md
   - Authentication: authentication.md
