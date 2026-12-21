@@ -183,9 +183,9 @@ SDK-only probe cannot stand in for the last two rows.
 - **Codex 0.164.0 / Linux / Arete MCP 1.0.4:** All five stages passed on
   December 19, 2026. The replay used a preinstalled, pinned wheel and ran
   in an isolated Linux network namespace; only loopback was present.
-- **Claude Code:** The prior [two-client walkthrough](concepts.md#try-one-server-in-two-clients)
-  documents a separate 1.0.3 run with a loopback model stub. It is not
-  a 1.0.4 verification.
+- **Claude Code 2.1.330 / Linux / Arete MCP 1.0.4:** See the
+  [installed Claude Code walkthrough](claude-code-verification.md) for the
+  separate local stdio discovery and exact-invocation proof.
 - **Other clients, OAuth, remote transports and hosted model calls:** Not
   verified here. The direct-call path is documented by the
   [Codex App Server reference](https://developers.openai.com/codex/app-server/).
