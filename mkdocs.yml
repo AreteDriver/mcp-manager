@@ -46,6 +46,7 @@ nav:
   - Example and concept map: concepts.md
   - Setup Doctor: setup-doctor.md
   - Installed-client verification: installed-client-verification.md
+  - Verify Claude Code: claude-code-verification.md
   - Configuration: configuration.md
   - Authentication: authentication.md
   - Production Readiness: production-readiness.md
