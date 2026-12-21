@@ -2,6 +2,9 @@
 
 Thank you for considering a contribution! This project is a developer-tooling CLI — we value correctness, safety, and clear error messages over cleverness.
 
+See the [solo-maintainer release policy](docs/release-policy.md) for review,
+evidence and release sign-off requirements.
+
 ## Quickstart
 
 ```bash
