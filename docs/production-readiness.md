@@ -4,6 +4,9 @@ This document is the release contract for Arete MCP 1.x. A release is ready
 only when every automated gate is green on the exact tag candidate and the
 manual dogfood evidence below is complete.
 
+Follow the [solo-maintainer release policy](release-policy.md) for separate
+merge and publication decisions.
+
 ## Supported contract
 
 | Surface | Supported |
@@ -99,7 +102,7 @@ claim that all five GUI/CLI clients were exercised on every OS.
 
 - [ ] Final integrated commit has passing required hosted checks.
 - [ ] Installed-client acceptance above is recorded, or support claims are explicitly narrowed.
-- [ ] Required review is satisfied under an explicitly agreed repository policy.
+- [ ] The maintainer recorded the merge decision and separately authorized the exact main SHA and tag.
 - [ ] No unresolved release-blocking safety defect remains.
 - [ ] Protected release publishes the approved tag and matching PyPI/GitHub artifacts.
 - [ ] Downloaded artifacts match release checksums; install/upgrade and hosted documentation are verified.
