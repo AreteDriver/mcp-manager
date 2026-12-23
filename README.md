@@ -1,6 +1,6 @@
 # Arete MCP
 
-**One CLI to discover, diagnose, health-check, and sync MCP servers across Codex, Claude Code, Cursor, Windsurf, and more.**
+**Arete MCP translates a project-owned `.mcp-manager.yml` into native MCP client configurations, helps teams preview changes, and separates static validation from client verification.**
 
 [![CI](https://github.com/AreteDriver/mcp-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/AreteDriver/mcp-manager/actions)
 [![CodeQL](https://github.com/AreteDriver/mcp-manager/actions/workflows/codeql.yml/badge.svg)](https://github.com/AreteDriver/mcp-manager/actions)
@@ -10,25 +10,18 @@
 [![PyPI](https://img.shields.io/pypi/v/arete-mcp.svg)](https://pypi.org/project/arete-mcp/)
 [![Downloads](https://img.shields.io/pypi/dm/arete-mcp.svg)](https://pypi.org/project/arete-mcp/)
 
-## Setup Doctor (1.1.0 candidate)
+## Start with the project workflow
 
-Run `arete-mcp doctor .` to check Codex and Claude Code project files without running their commands. Add `--fixture` to test MCP initialization and tool discovery. Only a separate call through a trusted client executable can earn **client_verified**, and that result applies only to the bundled fixture.
-
-[Run Setup Doctor, interpret JSON, and reproduce both client tests](docs/setup-doctor.md).
-
-## Inspect a configuration without applying changes
-
-**Previously verified release:** Arete MCP v1.0.3 is available on [PyPI](https://pypi.org/project/arete-mcp/1.0.3/) and [GitHub Releases](https://github.com/AreteDriver/mcp-manager/releases/tag/v1.0.3).
-
-With Arete MCP installed, run these commands from the directory containing `.mcp-manager.yml`. Use `project export` to preview that file. By default, `arete-mcp sync --ide cursor --dry-run` previews servers discovered in user-level client configurations.
+From the project directory, validate your team config and preview the native client destination:
 
 ```bash
-arete-mcp targets
 arete-mcp project validate
-arete-mcp project export --ide cursor --dry-run
+arete-mcp project export --ide codex --dry-run
 ```
 
-Check the destination printed by the preview and review the server entries in `.mcp-manager.yml` before writing anything. The preview does not show an entry-by-entry diff or verify client connectivity. Marketplace scores are historical while the scheduled refresh is paused.
+Review the destination and target capabilities before applying. A preview is not an entry-by-entry diff or proof of a working client. The [project workflow](docs/project-workflow.md) covers apply, verification, backup recovery and CI. For an existing Codex or Claude Code project config, start with `arete-mcp doctor .`. See the [Setup Doctor guide](docs/setup-doctor.md).
+
+Install the [v1.1.0 release](https://pypi.org/project/arete-mcp/1.1.0/).
 
 ---
 
