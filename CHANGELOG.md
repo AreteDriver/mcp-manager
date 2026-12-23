@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Report the destination and scope of `sync --dry-run` on stderr, while preserving the rendered config on stdout.
+- Add the project workflow guide for preview, validation, and recovery.
+
 ## [1.1.0]
 
 ### Added

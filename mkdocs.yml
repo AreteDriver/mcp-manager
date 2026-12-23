@@ -49,6 +49,7 @@ nav:
   - Verify Claude Code: claude-code-verification.md
   - Configuration: configuration.md
   - Authentication: authentication.md
+  - Project workflow: project-workflow.md
   - Production Readiness: production-readiness.md
   - Solo-maintainer release policy: release-policy.md
   - Security Model: security-model.md
