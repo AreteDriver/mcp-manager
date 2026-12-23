@@ -516,7 +516,7 @@ All probes use **benign handlers** — they register misleading metadata but ret
 
 ## Related Projects
 
-- **[ai-spend](https://github.com/AreteDriver/ai-spend)** — Cross-provider AI cost aggregation (`pip install ai-spend`)
+- **[ai-spend](https://pypi.org/project/ai-spend/)** — Cross-provider AI cost aggregation (`pip install ai-spend`)
 - **[agent-lint](https://github.com/AreteDriver/agent-lint)** — Workflow YAML cost estimator + anti-pattern linter (`pip install agentlinter`)
 
 [Discord](https://discord.gg/fdzQkrt8) — Join the community
