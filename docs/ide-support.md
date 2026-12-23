@@ -21,6 +21,22 @@ arete-mcp targets
 arete-mcp targets --json
 ```
 
+## Copilot qualification status
+
+Copilot CLI and the native Copilot harness in VS Code are separate verification
+targets from the legacy VS Code editor-managed MCP configuration. The latter
+uses a `servers` object in `.vscode/mcp.json`; the portable format uses
+`mcpServers`, with a user-level `mcp-config.json` and project-level `.mcp.json`.
+Copilot CLI also documents `.github/mcp.json` for shared repository settings.
+See the official [Copilot CLI documentation](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers)
+and [VS Code configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration).
+
+This version does not advertise a dedicated Copilot target. Shared JSON shape
+is not proof of compatible fields, discovery, or tool invocation. Keep editor-only
+fields and credentials separate, and do not change workspace trust or approval
+settings to qualify a client. Copilot installed-client qualification is **not
+tested** in this branch. A static preview alone must not be recorded as a pass.
+
 ## Codex
 
 Codex stores MCP servers as TOML tables:

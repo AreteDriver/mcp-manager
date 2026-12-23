@@ -55,10 +55,12 @@ class Result:
     remediation: str | None = None
     entry: int | None = None
 
-    def stop(self, reason: str, status: Status = "failed") -> "Result":
+    def stop(
+        self, reason: str, status: Status = "failed", *, remediation: str | None = None
+    ) -> "Result":
         self.status = status
         self.reason = reason
-        self.remediation = FIX[reason]
+        self.remediation = remediation or FIX[reason]
         return self
 
 
@@ -110,6 +112,7 @@ def check_server(server: McpServer, root: Path, raw: dict[str, Any]) -> str | No
 def inspect_project(adapter: TargetAdapter, root: Path) -> Result:
     row = Result(adapter.name, "project")
     path = adapter.resolve_path(scope="project", project_dir=root)
+    format_hint = FIX["format"]
     try:
         if path.parent.is_symlink() or path.is_symlink():
             return row.stop("read")
@@ -122,14 +125,26 @@ def inspect_project(adapter: TargetAdapter, root: Path) -> Result:
             data = stream.read(1048577)
         if len(data) > 1048576:
             return row.stop("read")
+        format_hint = "Save the configuration as UTF-8 text."
         text = data.decode()
         if adapter.name == "codex":
-            table = tomllib.loads(text).get("mcp_servers", {})
+            format_hint = "Check TOML syntax, including duplicate keys and tables."
+            document = tomllib.loads(text)
+            wrapper = "mcp_servers"
         else:
-            table = json.loads(text, object_pairs_hook=unique_object).get("mcpServers", {})
+            format_hint = "Check JSON syntax, including duplicate keys."
+            document = json.loads(text, object_pairs_hook=unique_object)
+            wrapper = "mcpServers"
+        format_hint = f"Expected a top-level object with a {wrapper} server table."
+        if not isinstance(document, dict):
+            return row.stop("format", remediation=format_hint)
+        table = document.get(wrapper, {})
+        if not isinstance(table, dict):
+            return row.stop("format", remediation=format_hint)
+        format_hint = "Check the server entries against the selected client's configuration schema."
         servers = adapter.parse(text, source_path=path, strict=True)
-        if not isinstance(table, dict) or len(table) != len(servers):
-            return row.stop("format")
+        if len(table) != len(servers):
+            return row.stop("format", remediation=format_hint)
         if not servers:
             return row.stop("missing", "not_configured")
         for row.entry, server in enumerate(servers, 1):
@@ -151,12 +166,16 @@ def inspect_project(adapter: TargetAdapter, root: Path) -> Result:
                 or not isinstance(raw.get("env_vars", []), list)
                 or not all(isinstance(v, str) and v for v in raw.get("env_vars", []))
             ):
-                return row.stop("format")
+                return row.stop(
+                    "format",
+                    remediation="Check this entry for transport conflicts or invalid field types.",
+                )
         row.passed.append("structure")
         for row.entry, server in enumerate(servers, 1):
+            format_hint = "Check this entry's HTTP or HTTPS URL, including host and port syntax."
             reason = check_server(server, root, table[server.name])
             if reason:
-                return row.stop(reason)
+                return row.stop(reason, remediation=format_hint if reason == "format" else None)
             row.passed.append(f"entry_{row.entry}_dependencies")
         row.entry = None
         row.status = "validated"
@@ -165,7 +184,7 @@ def inspect_project(adapter: TargetAdapter, root: Path) -> Result:
         return row.stop("read")
     except Exception:
         # Parser diagnostics may contain source lines, credentials or paths.
-        return row.stop("format")
+        return row.stop("format", remediation=format_hint)
 
 
 def setup(root: Path, target: str | None, active: bool, binary: Path | None, machine: bool) -> None:
