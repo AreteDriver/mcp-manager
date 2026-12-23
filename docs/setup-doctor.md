@@ -27,6 +27,16 @@ args = ["-V"]
 
 These examples deliberately print a version and exit if manually launched. They demonstrate why static success alone cannot prove an MCP connection. For real server configuration see the [two-client walkthrough](concepts.md).
 
+The `format` reason remains stable for automation, but its remediation now
+separates UTF-8 decoding, JSON/TOML syntax, native server table shape, and
+entry validation. The hint is fixed text; it never includes parser exceptions,
+configuration values, server names or credentials. An entry number is provided
+only when that check can identify an entry. No static success proves discovery
+or invocation by an installed client.
+
+Treat rendered configuration previews separately from the Doctor report.
+A preview may contain sensitive settings; review it locally and redact it before sharing.
+
 An entry number counts from 1 in file order. For `environment`, inspect that entry's Codex `env_vars`, bearer and header variable names or required `${NAME}` references. Set missing variables in the invoking shell and retry. For `dependency`, check the first Python script argument and absolute file arguments. Relative executables use the project root or declared working directory. Executable lookup uses the server's PATH override when present, otherwise the invoking shell's PATH. Relative search directories use the server working directory. The checks treat absolute arguments as files and cannot resolve package-manager dependencies, client policy, variable defaults or remote availability.
 
 ## Verify a client

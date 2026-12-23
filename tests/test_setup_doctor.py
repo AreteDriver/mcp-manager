@@ -63,6 +63,33 @@ def test_redaction(tmp_path, text, failure):
     assert row["remediation"]
 
 
+@pytest.mark.parametrize(
+    ("target", "raw", "hint"),
+    [
+        ("claude-code", b'{"PRIVATE":', "JSON syntax"),
+        ("claude-code", b'{"PRIVATE": 1, "PRIVATE": 2}', "JSON syntax"),
+        ("claude-code", b'["PRIVATE"]', "mcpServers server table"),
+        ("claude-code", b'{"mcpServers": "PRIVATE"}', "mcpServers server table"),
+        ("claude-code", b'{"mcpServers": {"PRIVATE": 3}}', "configuration schema"),
+        ("codex", b"[mcp_servers.PRIVATE", "TOML syntax"),
+        ("codex", b'mcp_servers = "PRIVATE"', "mcp_servers server table"),
+        ("claude-code", b"\xffPRIVATE", "UTF-8"),
+    ],
+)
+def test_static_format_diagnostics(tmp_path, target, raw, hint):
+    path = tmp_path / (".codex/config.toml" if target == "codex" else ".mcp.json")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(raw)
+    row = run(tmp_path, "-t", target, code=1)[0]
+    assert row["reason"] == "format"
+    assert hint in row["remediation"]
+    assert path.read_bytes() == raw
+    assert run(tmp_path, "-t", target, code=1)[0] == row
+    human = CliRunner().invoke(app, ["doctor", str(tmp_path), "-t", target])
+    assert human.exit_code == 1
+    assert hint in human.output and "PRIVATE" not in human.output
+
+
 @pytest.mark.skipif(os.name != "posix", reason="process groups")
 def test_separate_evidence(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
