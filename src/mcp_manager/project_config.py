@@ -26,9 +26,9 @@ _MAX_REMOTE_CONFIG_BYTES = 1024 * 1024
 
 _TEMPLATE: str = """# mcp-manager project configuration
 # Docs: https://github.com/AreteDriver/mcp-manager
-project: {name}
+{project_yaml}
 
-servers:
+servers: {{}}  # Remove {{}} before uncommenting a server below.
   # Example stdio server
   # my-local-server:
   #   command: node
@@ -60,7 +60,8 @@ def init_project_config(path: Path | None = None, *, project_name: str = "my-pro
     target = (path or Path.cwd()) / DEFAULT_FILENAME
     if target.exists():
         raise WritebackError(f"{target} already exists")
-    target.write_text(_TEMPLATE.format(name=project_name), encoding="utf-8")
+    project_yaml = yaml.safe_dump({"project": project_name}, allow_unicode=True).rstrip("\n")
+    target.write_text(_TEMPLATE.format(project_yaml=project_yaml), encoding="utf-8")
     return target
 
 
@@ -480,6 +481,10 @@ def _validate_server_definition(name: str, config: dict[str, Any]) -> None:
             _ = parsed.port  # Validate malformed/out-of-range ports.
         except ValueError:
             raise WritebackError("Server URL must be an HTTP(S) URL") from None
+    if "cwd" in config:
+        cwd = config["cwd"]
+        if transport != "stdio" or not isinstance(cwd, str) or not cwd.strip():
+            raise WritebackError("Server cwd must be a non-empty string for stdio")
     for field in ("args", "tags"):
         value = config.get(field, [])
         if not isinstance(value, list) or not all(
@@ -516,6 +521,7 @@ def _config_to_server(name: str, config: dict[str, Any], *, resolve_env: bool = 
                 command=str(config["command"]),
                 args=[str(a) for a in config.get("args", [])],
                 env=resolved_env,
+                cwd=config.get("cwd"),
             ),
             tags=tags,
             source_tool="project",

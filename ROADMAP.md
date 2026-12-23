@@ -1,8 +1,8 @@
-# MCP Manager Roadmap
+# Arete MCP Roadmap
 
-**Candidate version:** v1.0.0 — integrated configuration-governance release candidate
+**Latest verified release:** [v1.0.3](https://github.com/AreteDriver/mcp-manager/releases/tag/v1.0.3).
 
-MCP Manager follows a deliberately narrow contract: discover, translate,
+Arete MCP follows a deliberately narrow contract: discover, translate,
 diagnose, validate, and safely synchronize MCP configuration. It does not host
 MCP servers or assume authority over a client's runtime policy.
 
@@ -19,27 +19,13 @@ MCP servers or assume authority over a client's runtime policy.
 | v0.8 | OAuth2 device flow and permission-prompt audit tools |
 | v0.9 | Native client adapters, capabilities, and static diagnostics |
 | v0.10 | MCP 2026-07-28 discovery, SDK 2.x, and legacy fallback |
-| v1.0 candidate | Cross-platform gates, atomic durability, security hardening, and a proposed stable CLI contract; not yet published |
+| v1.0.1–v1.0.3 | Stable v1 CLI and release gates; project initialization fixes; no-op sync preserves the existing backup |
 
-## v1.0 release gates
+## Next verification work
 
-- [x] Native adapters preserve unrelated client configuration.
-- [x] Unsupported translations warn or reject instead of silently changing transport.
-- [x] Config, auth, lockfile, and registry writes use same-directory atomic replacement.
-- [x] Remote config inheritance rejects local-file pivots, cycles, and oversized bodies.
-- [x] Authenticated registry requests refuse redirects.
-- [x] Ruff, formatting, strict mypy, and an 87% coverage floor are required.
-- [x] CI defines Linux, macOS, and Windows test jobs on Python 3.11–3.13.
-- [x] Bandit, strict project dependency audit, CodeQL, and Gitleaks fail closed.
-- [x] Wheel, source distribution, metadata, and fresh-wheel smoke tests are release gates.
-- [x] Release artifacts include checksums and a CycloneDX SBOM.
-- [ ] Confirm the final integrated v1.0 commit is green on hosted Linux, macOS, and Windows runners.
-- [ ] Complete real-client acceptance and the evidence checklist in `docs/production-readiness.md`.
-- [ ] Publish and verify the signed-off v1.0.0 tag and PyPI artifacts.
-
-The remaining gates require exact-candidate validation, real-client acceptance,
-an approved review-policy decision, integration on main, and the signed-off tag. It must complete through the protected release workflow;
-local simulation does not replace publication and artifact verification.
+- Expand installed-client coverage beyond the verified Codex and Claude Code smoke checks.
+- Keep dry-run, write-back, and rollback evidence tied to the exact build tested.
+- Use the [production-readiness checklist](docs/production-readiness.md) for any new release candidate.
 
 ## Post-v1 policy
 
@@ -51,4 +37,4 @@ Claude Code's private project-local state inside `~/.claude.json` remains
 client-owned and intentionally outside v1. The supported shared project format
 is `.mcp.json`; user-scoped state remains supported separately.
 
-*Last updated: 2026-09-28*
+*Last updated: 2026-12-18*

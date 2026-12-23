@@ -186,6 +186,7 @@ class HealthChecker:
             "stdout": asyncio.subprocess.PIPE,
             "stderr": asyncio.subprocess.PIPE,
             "env": {**os.environ, **cfg.env} if cfg.env else None,
+            "cwd": cfg.cwd,
         }
         if os.name == "posix":
             # MCP launchers such as npx commonly spawn a shell and a Node child.

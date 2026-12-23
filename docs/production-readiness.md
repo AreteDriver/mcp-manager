@@ -1,8 +1,11 @@
 # Production Readiness
 
-This document is the release contract for MCP Manager 1.x. A release is ready
+This document is the release contract for Arete MCP 1.x. A release is ready
 only when every automated gate is green on the exact tag candidate and the
 manual dogfood evidence below is complete.
+
+Follow the [solo-maintainer release policy](release-policy.md) for separate
+merge and publication decisions.
 
 ## Supported contract
 
@@ -16,7 +19,7 @@ manual dogfood evidence below is complete.
 | Stability | CLI command names, documented exit behavior, and project config schema follow SemVer |
 
 Client-private or undocumented state is not part of the contract. In
-particular, MCP Manager does not edit Claude Code's private per-project entries
+particular, Arete MCP does not edit Claude Code's private per-project entries
 inside `~/.claude.json`.
 
 ## Automated release gates
@@ -42,13 +45,15 @@ fresh environment.
 
 ## Candidate evidence and acceptance
 
-The integrated candidate combines production hardening (PR #20), bounded
-marketplace refresh (PR #21), and architecture/Pages repairs (PR #22). Its
-source version is 1.0.0; that version string does not establish publication.
-Every release receipt must record the full commit SHA, artifact SHA-256,
-platform/Python and client versions, commands, results and unresolved items.
-Do not carry a passing result from a parent branch forward as final-candidate
-qualification. The candidate remains held until the gates below are met.
+The latest verified release is [v1.0.3 on GitHub](https://github.com/AreteDriver/mcp-manager/releases/tag/v1.0.3)
+and [PyPI](https://pypi.org/project/arete-mcp/1.0.3/). Downloaded artifacts matched
+their release checksums; a clean pip install and four isolated rollback cases
+were verified. Installed-client evidence is narrower, as shown below.
+
+Record the full commit SHA, artifact SHA-256, platform, Python and client
+versions, commands, results, and unresolved items for each new candidate.
+Do not carry a passing result from a parent branch forward as qualification
+of changed artifacts.
 
 ### Automated and isolated qualification
 
@@ -67,7 +72,7 @@ local receipt. They establish tested behavior, not installed-client acceptance:
   without editing the operator's real configuration.
 - Record security scan results and reproduce any unresolved high-severity issue.
 
-### Installed-client acceptance — still required
+### Installed-client evidence for v1.0.3
 
 A rendered configuration and an SDK session are different evidence from a
 client loading that configuration and using its tools. Record actual client
@@ -75,13 +80,16 @@ versions and supported transports/scopes. Use an isolated profile or approved
 project with a benign test server; preserve the original config and stop on
 unexpected changes. Do not copy credentials into evidence.
 
-| Client | Candidate format coverage | Final-candidate client loads config and calls a tool |
-|--------|---------------------------|----------------------------------------------------|
-| Codex | Automated TOML fixtures | Pending |
-| Claude Code | Automated JSON fixtures | Pending |
-| Claude Desktop | Automated JSON fixtures | Pending |
-| Cursor | Automated JSON fixtures | Pending |
-| Windsurf | Automated JSON fixtures | Pending |
+| Client | Automated format coverage | Installed-client smoke check |
+|--------|---------------------------|------------------------------|
+| Codex | TOML fixtures | Loaded an isolated exported config and called one local demo tool |
+| Claude Code | JSON fixtures | Loaded an isolated exported config and called one local demo tool |
+| Claude Desktop | JSON fixtures | Tool invocation not verified |
+| Cursor | JSON fixtures | Tool invocation not verified |
+| Windsurf | JSON fixtures | Tool invocation not verified |
+
+See the [two-client walkthrough](concepts.md) for the local demo. The two
+smoke checks do not establish the full client lifecycle or OS matrix.
 
 For each claimed target, preview/apply the change, invoke a harmless tool from
 that client, repeat sync without changes, remove the test server and restore
@@ -90,11 +98,11 @@ Unsupported or unavailable combinations stay explicitly unverified; narrow
 release claims if they cannot be demonstrated. A passing CI matrix is not a
 claim that all five GUI/CLI clients were exercised on every OS.
 
-### Release decision
+### Checklist for the next release
 
 - [ ] Final integrated commit has passing required hosted checks.
 - [ ] Installed-client acceptance above is recorded, or support claims are explicitly narrowed.
-- [ ] Required review is satisfied under an explicitly agreed repository policy.
+- [ ] The maintainer recorded the merge decision and separately authorized the exact main SHA and tag.
 - [ ] No unresolved release-blocking safety defect remains.
 - [ ] Protected release publishes the approved tag and matching PyPI/GitHub artifacts.
 - [ ] Downloaded artifacts match release checksums; install/upgrade and hosted documentation are verified.
@@ -117,9 +125,10 @@ and the integration PR for subsequent validation receipts.
 
 ## Rollback
 
-Every existing client config is copied to a sibling
-`.mcp-manager-backup` file before replacement. To recover, stop any active
-monitor, copy that backup over the client config, and rerun `mcp-manager doctor`
+Before an existing client config is changed, it is copied to a sibling
+`.mcp-manager-backup` file. On v1.0.3, a no-op sync preserves the existing
+backup; the next actual change creates a fresh one. To recover, stop any active
+monitor, copy that backup over the client config, and rerun `arete-mcp doctor`
 before attempting another sync. A failed release is yanked from PyPI only when
 installation itself is unsafe; otherwise publish a patch release so existing
 environments have a normal upgrade path.
