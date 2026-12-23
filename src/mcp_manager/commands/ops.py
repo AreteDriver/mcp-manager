@@ -6,6 +6,7 @@ import asyncio
 import json as json_mod
 from pathlib import Path
 
+import typer
 from rich.table import Table
 
 from mcp_manager.adapters import ConfigScope
@@ -60,6 +61,8 @@ def sync_servers_impl(
             scope=target_scope,
             project_dir=target_project,
         )
+        destination = writeback.get_config_path(ide, scope=target_scope, project_dir=target_project)
+        typer.echo(f"Dry-run ({target_scope}): would sync to {destination}", err=True)
         if isinstance(preview, str):
             console.print(preview, markup=False)
         else:

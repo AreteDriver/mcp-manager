@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import tomllib
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -532,6 +533,52 @@ class TestSyncCommand:
                 result = runner.invoke(app, ["sync", "--ide", "cursor", "--dry-run"])
         assert result.exit_code == 0
         assert "cursor" in result.output
+
+    @pytest.mark.parametrize(("target", "scope"), [("cursor", "user"), ("codex", "project")])
+    @pytest.mark.parametrize("existing", [False, True])
+    def test_sync_preview_reports_destination_on_stderr(
+        self, tmp_path: Path, target: str, scope: str, existing: bool
+    ) -> None:
+        user_path = tmp_path / "user" / "mcp.json"
+        project_path = tmp_path / "project"
+        expected = user_path if scope == "user" else project_path / ".codex/config.toml"
+        paths = [("cursor", user_path, "mcpServers"), ("codex", user_path, "mcp_servers")]
+        backup = expected.with_name(expected.name + ".mcp-manager-backup")
+        original = b'model = "synthetic"\n' if target == "codex" else b'{"theme": "synthetic"}\n'
+        if existing:
+            expected.parent.mkdir(parents=True)
+            expected.write_bytes(original)
+            backup.write_bytes(b"previous backup")
+        with (
+            patch("mcp_manager.commands.ops._discover", return_value=_sample_servers()[:1]),
+            patch("mcp_manager.writeback.IDE_CONFIG_PATHS", paths),
+        ):
+            result = runner.invoke(
+                app,
+                [
+                    "sync",
+                    "--ide",
+                    target,
+                    "--scope",
+                    scope,
+                    "--project",
+                    str(project_path),
+                    "--dry-run",
+                    "--create",
+                ],
+            )
+
+        assert result.exit_code == 0, result.output
+        assert result.stderr == f"Dry-run ({scope}): would sync to {expected}\n"
+        if target == "codex":
+            assert "filesystem" in tomllib.loads(result.stdout)["mcp_servers"]
+        else:
+            assert "filesystem" in json.loads(result.stdout)["mcpServers"]
+        if existing:
+            assert expected.read_bytes() == original
+            assert backup.read_bytes() == b"previous backup"
+        else:
+            assert not expected.parent.exists()
 
     def test_sync_no_servers(self) -> None:
         with patch("mcp_manager.commands.ops._discover", return_value=[]):
